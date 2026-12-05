@@ -272,10 +272,15 @@ async function removeStorageImage(env, imageUrl) {
   }
 
   const res = await fetch(
-    `${env.SUPABASE_URL}/storage/v1/object/news-images/${path}`,
+    `${env.SUPABASE_URL}/storage/v1/object/news-images`,
     {
       method: "DELETE",
-      headers: headers(env)
+      headers: headers(env, {
+        "content-type": "application/json"
+      }),
+      body: JSON.stringify({
+        prefixes: [path]
+      })
     }
   );
 
