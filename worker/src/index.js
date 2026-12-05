@@ -15,8 +15,7 @@ export default {
         `${env.SUPABASE_URL}/rest/v1/news_posts?select=id&limit=1`,
         {
           headers: {
-            apikey: env.SUPABASE_SECRET_KEY,
-            authorization: `Bearer ${env.SUPABASE_SECRET_KEY}`
+            apikey: env.SUPABASE_SECRET_KEY
           }
         }
       );
