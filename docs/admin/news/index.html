@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>みちを市｜NEWS管理</title>
+<style>
+:root{color-scheme:dark;--bg:#080b18;--panel:#131b35;--line:#33446f;--gold:#ffd987;--ink:#f8f3e8;--muted:#b8c2dd;--red:#ff9fae;--ok:#99efbd}*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#101a38,#080b18 60%);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif}main{max-width:760px;margin:auto;padding:20px 15px 48px}h1{font-size:22px;margin:0 0 8px}h2{font-size:18px}.lead,.notice{color:var(--muted);line-height:1.6}.box{background:rgba(19,27,53,.95);border:1px solid var(--line);border-radius:16px;padding:16px;margin:16px 0}label{display:block;margin:14px 0 6px;font-weight:700}input,textarea,select,button{font:inherit}input,textarea,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#090f22;color:var(--ink)}textarea{min-height:150px;resize:vertical}button{border:0;border-radius:10px;padding:12px 14px;font-weight:800;cursor:pointer;background:var(--gold);color:#221600}button.sub{background:#293966;color:var(--ink)}button.danger{background:#7f3040;color:#fff}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}.hidden{display:none!important}.message{white-space:pre-wrap;padding:10px 0}.error{color:var(--red)}.success{color:var(--ok)}.post{width:100%;text-align:left;margin-top:8px;background:#0b1329;color:var(--ink);border:1px solid var(--line)}.post small{display:block;color:var(--muted);margin-top:5px}.thumb{display:block;max-width:100%;max-height:220px;border-radius:10px;margin-top:10px}.top{display:flex;justify-content:space-between;gap:12px;align-items:center}.top button{padding:9px 12px}.required{color:var(--gold)}
+</style>
+</head>
+<body>
+<main>
+  <section class="top">
+    <div><h1>みちを市｜NEWS管理</h1><div class="lead">NEWSの作成・修正・公開をここだけで行います。</div></div>
+    <button id="logout" class="sub hidden" type="button">ログアウト</button>
+  </section>
+
+  <section id="loginBox" class="box">
+    <h2>管理者ログイン</h2>
+    <label for="passcode">合言葉</label>
+    <input id="passcode" type="password" autocomplete="current-password">
+    <div class="row" style="margin-top:14px"><button id="login" type="button">入る</button></div>
+    <div id="loginMessage" class="message" aria-live="polite"></div>
+  </section>
+
+  <section id="adminBox" class="hidden">
+    <div class="box">
+      <h2 id="formTitle">新しいNEWS</h2>
+      <label for="title">タイトル <span class="required">必須</span></label>
+      <input id="title" maxlength="120" placeholder="例：新しいお知らせ">
+
+      <label for="excerpt">短い説明</label>
+      <textarea id="excerpt" style="min-height:80px" maxlength="300" placeholder="一覧やテロップに表示する短い文章"></textarea>
+
+      <label for="body">本文</label>
+      <textarea id="body" placeholder="NEWSの本文"></textarea>
+
+      <label for="linkUrl">リンク先URL（必要な時だけ）</label>
+      <input id="linkUrl" type="url" placeholder="https://">
+
+      <label for="image">画像（必要な時だけ・8MBまで）</label>
+      <input id="image" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+      <img id="preview" class="thumb hidden" alt="選んだ画像">
+
+      <div class="row" style="margin-top:18px">
+        <button id="saveDraft" class="sub" type="button">下書き保存</button>
+        <button id="publish" type="button">公開する</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button id="unpublish" class="danger hidden" type="button">公開をやめる</button>
+        <button id="newPost" class="sub" type="button">新しく書く</button>
+      </div>
+      <div id="formMessage" class="message" aria-live="polite"></div>
+    </div>
+
+    <section class="box">
+      <h2>NEWS一覧</h2>
+      <div id="list" class="notice">読み込み中です。</div>
+    </section>
+  </section>
+</main>
+
+<script>
+(() => {
+  const API = "https://mitiocity-news-api.studiomicchicchi.workers.dev";
+  const $ = id => document.getElementById(id);
+  let token = sessionStorage.getItem("mitiocityNewsToken") || "";
+  let current = null;
+  let uploadedImageUrl = "";
+
+  function message(id, text, ok = false) {
+    const node = $(id);
+    node.textContent = text || "";
+    node.className = "message " + (text ? (ok ? "success" : "error") : "");
+  }
+
+  async function api(path, options = {}) {
+    const headers = new Headers(options.headers || {});
+    if (token) headers.set("Authorization", "Bearer " + token);
+    const response = await fetch(API + path, { ...options, headers });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.ok) throw new Error(data.error || "処理に失敗しました。");
+    return data;
+  }
+
+  function resetForm() {
+    current = null; uploadedImageUrl = "";
+    $("formTitle").textContent = "新しいNEWS";
+    $("title").value = ""; $("excerpt").value = ""; $("body").value = "";
+    $("linkUrl").value = ""; $("image").value = "";
+    $("preview").src = ""; $("preview").classList.add("hidden");
+    $("unpublish").classList.add("hidden");
+    message("formMessage", "");
+  }
+
+  function setForm(post) {
+    current = post; uploadedImageUrl = post.image_url || "";
+    $("formTitle").textContent = "NEWSを編集";
+    $("title").value = post.title || "";
+    $("excerpt").value = post.excerpt || "";
+    $("body").value = post.body || "";
+    $("linkUrl").value = post.link_url || "";
+    $("image").value = "";
+    $("unpublish").classList.toggle("hidden", post.status !== "published");
+    if (post.image_url) {
+      $("preview").src = post.image_url;
+      $("preview").classList.remove("hidden");
+    } else {
+      $("preview").classList.add("hidden");
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  async function loadList() {
+    const data = await api("/api/admin/news");
+    const list = $("list");
+    if (!data.items.length) { list.textContent = "まだNEWSはありません。"; return; }
+    list.replaceChildren(...data.items.map(post => {
+      const button = document.createElement("button");
+      button.className = "post";
+      button.type = "button";
+      button.innerHTML = `<strong>${post.status === "published" ? "公開中" : "下書き"}｜${post.title}</strong><small>${post.updated_at ? new Date(post.updated_at).toLocaleString("ja-JP") : ""}</small>`;
+      button.onclick = () => setForm(post);
+      return button;
+    }));
+  }
+
+  async function uploadImage() {
+    const file = $("image").files[0];
+    if (!file) return uploadedImageUrl;
+    const form = new FormData();
+    form.append("image", file);
+    const data = await api("/api/admin/upload", { method: "POST", body: form });
+    uploadedImageUrl = data.image_url;
+    return uploadedImageUrl;
+  }
+
+  async function save(status) {
+    message("formMessage", "保存しています…", true);
+    const imageUrl = await uploadImage();
+    const payload = {
+      title: $("title").value,
+      excerpt: $("excerpt").value,
+      body: $("body").value,
+      link_url: $("linkUrl").value || null,
+      image_url: imageUrl || null,
+      status
+    };
+    const data = current
+      ? await api("/api/admin/news/" + current.id, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) })
+      : await api("/api/admin/news", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+    current = data.item;
+    message("formMessage", status === "published" ? "公開しました。" : "下書き保存しました。", true);
+    await loadList();
+    setForm(current);
+  }
+
+  async function start() {
+    $("loginBox").classList.add("hidden");
+    $("adminBox").classList.remove("hidden");
+    $("logout").classList.remove("hidden");
+    await loadList();
+  }
+
+  $("login").onclick = async () => {
+    try {
+      message("loginMessage", "確認しています…", true);
+      const data = await api("/api/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ passcode: $("passcode").value })
+      });
+      token = data.token;
+      sessionStorage.setItem("mitiocityNewsToken", token);
+      await start();
+    } catch (error) { message("loginMessage", error.message); }
+  };
+
+  $("saveDraft").onclick = () => save("draft").catch(error => message("formMessage", error.message));
+  $("publish").onclick = () => save("published").catch(error => message("formMessage", error.message));
+  $("unpublish").onclick = () => save("draft").catch(error => message("formMessage", error.message));
+  $("newPost").onclick = resetForm;
+
+  $("image").onchange = () => {
+    const file = $("image").files[0];
+    if (!file) return;
+    $("preview").src = URL.createObjectURL(file);
+    $("preview").classList.remove("hidden");
+  };
+
+  $("logout").onclick = () => {
+    sessionStorage.removeItem("mitiocityNewsToken");
+    token = "";
+    location.reload();
+  };
+
+  if (token) start().catch(() => {
+    sessionStorage.removeItem("mitiocityNewsToken");
+    token = "";
+  });
+})();
+</script>
+</body>
+</html>
