@@ -1,4 +1,4 @@
-const CORS_ORIGINS = new Set([
+const ORIGINS = new Set([
   "https://mitiocity.com",
   "https://mitiocity.github.io"
 ]);
@@ -11,17 +11,17 @@ function cors(request) {
   const origin = request.headers.get("Origin") || "";
 
   return {
-    "access-control-allow-origin": CORS_ORIGINS.has(origin)
+    "access-control-allow-origin": ORIGINS.has(origin)
       ? origin
       : "https://mitiocity.com",
     "access-control-allow-methods": "GET, POST, PATCH, DELETE, OPTIONS",
     "access-control-allow-headers": "Content-Type, Authorization",
     "access-control-max-age": "86400",
-    "vary": "Origin"
+    vary: "Origin"
   };
 }
 
-function json(request, data, status = 200) {
+function response(request, data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
     headers: {
@@ -32,7 +32,7 @@ function json(request, data, status = 200) {
   });
 }
 
-function supabaseHeaders(env, extra = {}) {
+function headers(env, extra = {}) {
   return {
     apikey: env.SUPABASE_SECRET_KEY,
     Authorization: `Bearer ${env.SUPABASE_SECRET_KEY}`,
@@ -40,31 +40,28 @@ function supabaseHeaders(env, extra = {}) {
   };
 }
 
-function base64UrlEncode(bytes) {
-  let binary = "";
+function encodeBase64Url(bytes) {
+  let value = "";
 
   for (const byte of bytes) {
-    binary += String.fromCharCode(byte);
+    value += String.fromCharCode(byte);
   }
 
-  return btoa(binary)
+  return btoa(value)
     .replace(/\+/g, "-")
     .replace(/\//g, "_")
     .replace(/=+$/g, "");
 }
 
-function base64UrlDecode(value) {
+function decodeBase64Url(value) {
   const normalized = value.replace(/-/g, "+").replace(/_/g, "/");
   const padding = "=".repeat((4 - (normalized.length % 4)) % 4);
   const binary = atob(normalized + padding);
 
-  return Uint8Array.from(
-    binary,
-    (character) => character.charCodeAt(0)
-  );
+  return Uint8Array.from(binary, char => char.charCodeAt(0));
 }
 
-async function sign(secret, value) {
+async function hmac(secret, value) {
   const encoder = new TextEncoder();
 
   const key = await crypto.subtle.importKey(
@@ -81,7 +78,7 @@ async function sign(secret, value) {
     encoder.encode(value)
   );
 
-  return base64UrlEncode(new Uint8Array(signature));
+  return encodeBase64Url(new Uint8Array(signature));
 }
 
 function sameText(a, b) {
@@ -102,8 +99,8 @@ function sameText(a, b) {
   return difference === 0;
 }
 
-async function createToken(passcode) {
-  const payload = base64UrlEncode(
+async function token(passcode) {
+  const payload = encodeBase64Url(
     new TextEncoder().encode(
       JSON.stringify({
         role: "admin",
@@ -112,10 +109,10 @@ async function createToken(passcode) {
     )
   );
 
-  return `${payload}.${await sign(passcode, payload)}`;
+  return `${payload}.${await hmac(passcode, payload)}`;
 }
 
-async function isAdmin(request, env) {
+async function authenticated(request, env) {
   const authorization = request.headers.get("Authorization") || "";
 
   if (!authorization.startsWith("Bearer ")) {
@@ -128,13 +125,13 @@ async function isAdmin(request, env) {
     return false;
   }
 
-  if (!sameText(signature, await sign(env.ADMIN_PASSCODE, payload))) {
+  if (!sameText(signature, await hmac(env.ADMIN_PASSCODE, payload))) {
     return false;
   }
 
   try {
     const decoded = JSON.parse(
-      new TextDecoder().decode(base64UrlDecode(payload))
+      new TextDecoder().decode(decodeBase64Url(payload))
     );
 
     return (
@@ -147,7 +144,7 @@ async function isAdmin(request, env) {
   }
 }
 
-function makeSlug(value) {
+function slug(value) {
   const cleaned = String(value || "")
     .trim()
     .toLowerCase()
@@ -155,12 +152,8 @@ function makeSlug(value) {
     .replace(/^-+|-+$/g, "")
     .slice(0, 80);
 
-  if (cleaned) {
-    return cleaned;
-  }
-
-  const day = new Date().toISOString().slice(0, 10).replaceAll("-", "");
-  return `news-${day}-${crypto.randomUUID().slice(0, 8)}`;
+  return cleaned ||
+    `news-${new Date().toISOString().slice(0, 10).replaceAll("-", "")}-${crypto.randomUUID().slice(0, 8)}`;
 }
 
 function validUrl(value) {
@@ -176,25 +169,21 @@ function validUrl(value) {
   }
 }
 
-function imageObjectPath(imageUrl, env) {
-  if (!imageUrl) {
-    return "";
-  }
-
-  const publicPrefix =
-    `${env.SUPABASE_URL}/storage/v1/object/public/news-images/`;
-
-  if (!imageUrl.startsWith(publicPrefix)) {
-    return "";
-  }
-
-  return imageUrl.slice(publicPrefix.length);
+function validId(value) {
+  return /^[0-9a-f-]{36}$/i.test(value);
 }
 
-function postFields(payload, isNew = false) {
-  const fields = {
-    updated_at: new Date().toISOString()
-  };
+function imagePath(imageUrl, env) {
+  const prefix =
+    `${env.SUPABASE_URL}/storage/v1/object/public/news-images/`;
+
+  return imageUrl && imageUrl.startsWith(prefix)
+    ? imageUrl.slice(prefix.length)
+    : "";
+}
+
+function fields(payload, isNew = false) {
+  const result = { updated_at: new Date().toISOString() };
 
   if (isNew || payload.title !== undefined) {
     const title = String(payload.title || "").trim();
@@ -203,19 +192,19 @@ function postFields(payload, isNew = false) {
       return { error: "タイトルを入力してください。" };
     }
 
-    fields.title = title;
+    result.title = title;
   }
 
   if (isNew || payload.slug !== undefined) {
-    fields.slug = makeSlug(payload.slug);
+    result.slug = slug(payload.slug);
   }
 
   if (isNew || payload.body !== undefined) {
-    fields.body = String(payload.body || "");
+    result.body = String(payload.body || "");
   }
 
   if (isNew || payload.excerpt !== undefined) {
-    fields.excerpt = String(payload.excerpt || "").trim();
+    result.excerpt = String(payload.excerpt || "").trim();
   }
 
   if (isNew || payload.image_url !== undefined) {
@@ -227,14 +216,12 @@ function postFields(payload, isNew = false) {
       return { error: "画像URLが正しくありません。" };
     }
 
-    fields.image_url = imageUrl;
+    result.image_url = imageUrl;
   }
 
   if (isNew || payload.image_position !== undefined) {
-    const imagePosition =
+    result.image_position =
       payload.image_position === "bottom" ? "bottom" : "top";
-
-    fields.image_position = imagePosition;
   }
 
   if (isNew || payload.link_url !== undefined) {
@@ -246,49 +233,65 @@ function postFields(payload, isNew = false) {
       return { error: "リンクURLが正しくありません。" };
     }
 
-    fields.link_url = linkUrl;
+    result.link_url = linkUrl;
   }
 
   if (isNew || payload.status !== undefined) {
-    const status = payload.status === "published"
-      ? "published"
-      : "draft";
-
-    fields.status = status;
-    fields.published_at = status === "published"
+    result.status = payload.status === "published" ? "published" : "draft";
+    result.published_at = result.status === "published"
       ? (payload.published_at || new Date().toISOString())
       : null;
   }
 
-  return { fields };
+  return { result };
 }
 
 async function getPost(env, id) {
-  const response = await fetch(
-    `${env.SUPABASE_URL}/rest/v1/news_posts?id=eq.${encodeURIComponent(id)}&select=${encodeURIComponent(NEWS_SELECT)}`,
-    {
-      headers: supabaseHeaders(env)
-    }
+  const query = new URLSearchParams({
+    id: `eq.${id}`,
+    select: NEWS_SELECT
+  });
+
+  const res = await fetch(
+    `${env.SUPABASE_URL}/rest/v1/news_posts?${query}`,
+    { headers: headers(env) }
   );
 
-  if (!response.ok) {
+  if (!res.ok) {
     return null;
   }
 
-  const rows = await response.json();
-  return rows[0] || null;
+  return (await res.json())[0] || null;
 }
 
-async function updatePost(env, id, fields) {
+async function removeStorageImage(env, imageUrl) {
+  const path = imagePath(imageUrl, env);
+
+  if (!path) {
+    return true;
+  }
+
+  const res = await fetch(
+    `${env.SUPABASE_URL}/storage/v1/object/news-images/${path}`,
+    {
+      method: "DELETE",
+      headers: headers(env)
+    }
+  );
+
+  return res.ok;
+}
+
+async function updatePost(env, id, values) {
   return fetch(
     `${env.SUPABASE_URL}/rest/v1/news_posts?id=eq.${encodeURIComponent(id)}`,
     {
       method: "PATCH",
-      headers: supabaseHeaders(env, {
+      headers: headers(env, {
         "content-type": "application/json",
         Prefer: "return=representation"
       }),
-      body: JSON.stringify(fields)
+      body: JSON.stringify(values)
     }
   );
 }
@@ -307,25 +310,21 @@ export default {
 
     try {
       if (request.method === "GET" && path === "/") {
-        const response = await fetch(
+        const res = await fetch(
           `${env.SUPABASE_URL}/rest/v1/news_posts?select=id&limit=1`,
-          {
-            headers: supabaseHeaders(env)
-          }
+          { headers: headers(env) }
         );
 
-        if (!response.ok) {
-          return json(request, {
-            ok: false,
-            error: "Supabaseへの接続確認に失敗しました。"
-          }, 500);
-        }
-
-        return json(request, {
-          ok: true,
-          service: "mitiocity-news-api",
-          database: "connected"
-        });
+        return res.ok
+          ? response(request, {
+              ok: true,
+              service: "mitiocity-news-api",
+              database: "connected"
+            })
+          : response(request, {
+              ok: false,
+              error: "Supabaseへの接続確認に失敗しました。"
+            }, 500);
       }
 
       if (request.method === "GET" && path === "/api/news") {
@@ -335,23 +334,21 @@ export default {
           order: "published_at.desc.nullslast,created_at.desc"
         });
 
-        const response = await fetch(
-          `${env.SUPABASE_URL}/rest/v1/news_posts?${query.toString()}`,
-          {
-            headers: supabaseHeaders(env)
-          }
+        const res = await fetch(
+          `${env.SUPABASE_URL}/rest/v1/news_posts?${query}`,
+          { headers: headers(env) }
         );
 
-        if (!response.ok) {
-          return json(request, {
+        if (!res.ok) {
+          return response(request, {
             ok: false,
             error: "公開NEWSの取得に失敗しました。"
           }, 500);
         }
 
-        return json(request, {
+        return response(request, {
           ok: true,
-          items: await response.json()
+          items: await res.json()
         });
       }
 
@@ -360,27 +357,27 @@ export default {
         const passcode = String(body?.passcode || "");
 
         if (!env.ADMIN_PASSCODE || !sameText(passcode, env.ADMIN_PASSCODE)) {
-          return json(request, {
+          return response(request, {
             ok: false,
             error: "合言葉が正しくありません。"
           }, 401);
         }
 
-        return json(request, {
+        return response(request, {
           ok: true,
-          token: await createToken(env.ADMIN_PASSCODE)
+          token: await token(env.ADMIN_PASSCODE)
         });
       }
 
       if (!path.startsWith("/api/admin/")) {
-        return json(request, {
+        return response(request, {
           ok: false,
           error: "見つかりません。"
         }, 404);
       }
 
-      if (!(await isAdmin(request, env))) {
-        return json(request, {
+      if (!(await authenticated(request, env))) {
+        return response(request, {
           ok: false,
           error: "認証が必要です。再度ログインしてください。"
         }, 401);
@@ -392,23 +389,21 @@ export default {
           order: "updated_at.desc"
         });
 
-        const response = await fetch(
-          `${env.SUPABASE_URL}/rest/v1/news_posts?${query.toString()}`,
-          {
-            headers: supabaseHeaders(env)
-          }
+        const res = await fetch(
+          `${env.SUPABASE_URL}/rest/v1/news_posts?${query}`,
+          { headers: headers(env) }
         );
 
-        if (!response.ok) {
-          return json(request, {
+        if (!res.ok) {
+          return response(request, {
             ok: false,
             error: "NEWS一覧の取得に失敗しました。"
           }, 500);
         }
 
-        return json(request, {
+        return response(request, {
           ok: true,
-          items: await response.json()
+          items: await res.json()
         });
       }
 
@@ -417,21 +412,21 @@ export default {
         const file = form.get("image");
 
         if (!(file instanceof File)) {
-          return json(request, {
+          return response(request, {
             ok: false,
             error: "画像ファイルを選んでください。"
           }, 400);
         }
 
         if (!file.type.startsWith("image/")) {
-          return json(request, {
+          return response(request, {
             ok: false,
             error: "画像ファイルのみ追加できます。"
           }, 400);
         }
 
         if (file.size > MAX_IMAGE_BYTES) {
-          return json(request, {
+          return response(request, {
             ok: false,
             error: "画像は8MB以下にしてください。"
           }, 400);
@@ -450,7 +445,7 @@ export default {
           `${env.SUPABASE_URL}/storage/v1/object/news-images/${objectPath}`,
           {
             method: "POST",
-            headers: supabaseHeaders(env, {
+            headers: headers(env, {
               "content-type": file.type,
               "x-upsert": "false"
             }),
@@ -459,16 +454,60 @@ export default {
         );
 
         if (!upload.ok) {
-          return json(request, {
+          return response(request, {
             ok: false,
             error: "画像の保存に失敗しました。"
           }, 500);
         }
 
-        return json(request, {
+        return response(request, {
           ok: true,
           image_url:
             `${env.SUPABASE_URL}/storage/v1/object/public/news-images/${objectPath}`
+        }, 201);
+      }
+
+      if (request.method === "POST" && path === "/api/admin/news") {
+        const payload = await request.json().catch(() => null);
+
+        if (!payload || typeof payload !== "object") {
+          return response(request, {
+            ok: false,
+            error: "記事の内容が正しくありません。"
+          }, 400);
+        }
+
+        const parsed = fields(payload, true);
+
+        if (parsed.error) {
+          return response(request, {
+            ok: false,
+            error: parsed.error
+          }, 400);
+        }
+
+        const res = await fetch(
+          `${env.SUPABASE_URL}/rest/v1/news_posts`,
+          {
+            method: "POST",
+            headers: headers(env, {
+              "content-type": "application/json",
+              Prefer: "return=representation"
+            }),
+            body: JSON.stringify(parsed.result)
+          }
+        );
+
+        if (!res.ok) {
+          return response(request, {
+            ok: false,
+            error: "記事の保存に失敗しました。"
+          }, 500);
+        }
+
+        return response(request, {
+          ok: true,
+          item: (await res.json())[0] || null
         }, 201);
       }
 
@@ -481,8 +520,8 @@ export default {
           .slice("/api/admin/news/".length, -"/image".length)
           .replace(/\/+$/g, "");
 
-        if (!/^[0-9a-f-]{36}$/i.test(id)) {
-          return json(request, {
+        if (!validId(id)) {
+          return response(request, {
             ok: false,
             error: "記事IDが正しくありません。"
           }, 400);
@@ -491,98 +530,91 @@ export default {
         const post = await getPost(env, id);
 
         if (!post) {
-          return json(request, {
+          return response(request, {
             ok: false,
             error: "記事が見つかりません。"
           }, 404);
         }
 
-        const objectPath = imageObjectPath(post.image_url, env);
-
-        if (objectPath) {
-          const removeImage = await fetch(
-            `${env.SUPABASE_URL}/storage/v1/object/news-images/${objectPath}`,
-            {
-              method: "DELETE",
-              headers: supabaseHeaders(env)
-            }
-          );
-
-          if (!removeImage.ok) {
-            return json(request, {
-              ok: false,
-              error: "画像ファイルの削除に失敗しました。"
-            }, 500);
-          }
+        if (!(await removeStorageImage(env, post.image_url))) {
+          return response(request, {
+            ok: false,
+            error: "画像ファイルの削除に失敗しました。"
+          }, 500);
         }
 
-        const response = await updatePost(env, id, {
+        const res = await updatePost(env, id, {
           image_url: null,
           updated_at: new Date().toISOString()
         });
 
-        if (!response.ok) {
-          return json(request, {
+        if (!res.ok) {
+          return response(request, {
             ok: false,
             error: "記事から画像を外せませんでした。"
           }, 500);
         }
 
-        return json(request, {
+        return response(request, {
           ok: true,
-          item: (await response.json())[0] || null
+          item: (await res.json())[0] || null
         });
       }
 
-      if (request.method === "POST" && path === "/api/admin/news") {
-        const payload = await request.json().catch(() => null);
+      if (
+        request.method === "DELETE" &&
+        path.startsWith("/api/admin/news/")
+      ) {
+        const id = path.slice("/api/admin/news/".length);
 
-        if (!payload || typeof payload !== "object") {
-          return json(request, {
+        if (!validId(id)) {
+          return response(request, {
             ok: false,
-            error: "記事の内容が正しくありません。"
+            error: "記事IDが正しくありません。"
           }, 400);
         }
 
-        const result = postFields(payload, true);
+        const post = await getPost(env, id);
 
-        if (result.error) {
-          return json(request, {
+        if (!post) {
+          return response(request, {
             ok: false,
-            error: result.error
-          }, 400);
+            error: "記事が見つかりません。"
+          }, 404);
         }
 
-        const response = await fetch(
-          `${env.SUPABASE_URL}/rest/v1/news_posts`,
-          {
-            method: "POST",
-            headers: supabaseHeaders(env, {
-              "content-type": "application/json",
-              Prefer: "return=representation"
-            }),
-            body: JSON.stringify(result.fields)
-          }
-        );
-
-        if (!response.ok) {
-          return json(request, {
+        if (!(await removeStorageImage(env, post.image_url))) {
+          return response(request, {
             ok: false,
-            error: "記事の保存に失敗しました。"
+            error: "添付画像の削除に失敗しました。記事は削除していません。"
           }, 500);
         }
 
-        return json(request, {
-          ok: true,
-          item: (await response.json())[0] || null
-        }, 201);
+        const res = await fetch(
+          `${env.SUPABASE_URL}/rest/v1/news_posts?id=eq.${encodeURIComponent(id)}`,
+          {
+            method: "DELETE",
+            headers: headers(env)
+          }
+        );
+
+        if (!res.ok) {
+          return response(request, {
+            ok: false,
+            error: "記事の削除に失敗しました。"
+          }, 500);
+        }
+
+        return response(request, {
+          ok: true
+        });
       }
 
       if (request.method === "PATCH" && path.startsWith("/api/admin/news/")) {
         const id = path.slice("/api/admin/news/".length);
 
-        if (!/^[0-9a-f-]{36}$/i.test(id)) {
-          return json(request, {
+        if (!validId(id)) {
+          return response(request, {
             ok: false,
             error: "記事IDが正しくありません。"
           }, 400);
@@ -591,42 +623,42 @@ export default {
         const payload = await request.json().catch(() => null);
 
         if (!payload || typeof payload !== "object") {
-          return json(request, {
+          return response(request, {
             ok: false,
             error: "更新内容が正しくありません。"
           }, 400);
         }
 
-        const result = postFields(payload);
+        const parsed = fields(payload);
 
-        if (result.error) {
-          return json(request, {
+        if (parsed.error) {
+          return response(request, {
             ok: false,
-            error: result.error
+            error: parsed.error
           }, 400);
         }
 
-        const response = await updatePost(env, id, result.fields);
+        const res = await updatePost(env, id, parsed.result);
 
-        if (!response.ok) {
-          return json(request, {
+        if (!res.ok) {
+          return response(request, {
             ok: false,
             error: "記事の更新に失敗しました。"
           }, 500);
         }
 
-        return json(request, {
+        return response(request, {
           ok: true,
-          item: (await response.json())[0] || null
+          item: (await res.json())[0] || null
         });
       }
 
-      return json(request, {
+      return response(request, {
         ok: false,
         error: "見つかりません。"
       }, 404);
     } catch {
-      return json(request, {
+      return response(request, {
         ok: false,
         error: "処理中に問題が発生しました。"
       }, 500);
