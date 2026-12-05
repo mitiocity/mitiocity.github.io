@@ -15,17 +15,6 @@
       .replaceAll("'", "&#039;");
   }
 
-  function dateText(value) {
-    if (!value) return "";
-    const date = new Date(value);
-    if (Number.isNaN(date.getTime())) return "";
-    return date.toLocaleDateString("ja-JP", {
-      year: "numeric",
-      month: "long",
-      day: "numeric"
-    });
-  }
-
   function safeUrl(value) {
     try {
       const url = new URL(value);
@@ -35,28 +24,49 @@
     }
   }
 
+  function dateText(value) {
+    if (!value) return "";
+    const date = new Date(value);
+    return Number.isNaN(date.getTime())
+      ? ""
+      : date.toLocaleDateString("ja-JP", {
+          year: "numeric",
+          month: "long",
+          day: "numeric"
+        });
+  }
+
+  function imageHtml(item) {
+    const image = safeUrl(item.image_url);
+    return image
+      ? `<img src="${escapeHtml(image)}" alt="" loading="lazy" style="max-width:100%;border-radius:12px;">`
+      : "";
+  }
+
   function renderTicker(items) {
-    if (!ticker || !tickerText || !items[0]) return;
-    const item = items[0];
-    tickerText.textContent = item.excerpt || item.title;
-    ticker.href = `#news/${encodeURIComponent(item.slug)}`;
+    if (!ticker || !tickerText) return;
+
+    if (!items.length) {
+      tickerText.textContent = "現在、お知らせはありません";
+      ticker.href = "#news";
+      return;
+    }
+
+    tickerText.textContent = items[0].excerpt || items[0].title;
+    ticker.href = `#news/${encodeURIComponent(items[0].slug)}`;
   }
 
   function renderList(items) {
     if (!main) return;
 
     const cards = items.length
-      ? items.map((item) => {
-          const image = safeUrl(item.image_url);
-          return `
-            <a class="news-card" href="#news/${encodeURIComponent(item.slug)}">
-              ${image ? `<img src="${escapeHtml(image)}" alt="" loading="lazy">` : ""}
-              <time class="news-card__date">${escapeHtml(dateText(item.published_at))}</time>
-              <strong class="news-card__title">${escapeHtml(item.title)}</strong>
-              ${item.excerpt ? `<p class="news-card__excerpt">${escapeHtml(item.excerpt)}</p>` : ""}
-            </a>
-          `;
-        }).join("")
+      ? items.map((item) => `
+          <a class="news-card" href="#news/${encodeURIComponent(item.slug)}">
+            <time class="news-card__date">${escapeHtml(dateText(item.published_at))}</time>
+            <strong class="news-card__title">${escapeHtml(item.title)}</strong>
+            ${item.excerpt ? `<p class="news-card__excerpt">${escapeHtml(item.excerpt)}</p>` : ""}
+          </a>
+        `).join("")
       : "<p>現在、お知らせはありません。</p>";
 
     main.innerHTML = `
@@ -71,8 +81,10 @@
   function renderDetail(item) {
     if (!main) return;
 
-    const image = safeUrl(item.image_url);
+    const image = imageHtml(item);
     const link = safeUrl(item.link_url);
+    const imageTop = item.image_position !== "bottom" ? image : "";
+    const imageBottom = item.image_position === "bottom" ? image : "";
 
     main.innerHTML = `
       <article class="page-section news-detail">
@@ -80,9 +92,10 @@
         <p class="page-kicker">NEWS</p>
         <time>${escapeHtml(dateText(item.published_at))}</time>
         <h1>${escapeHtml(item.title)}</h1>
-        ${image ? `<img src="${escapeHtml(image)}" alt="" loading="lazy" style="max-width:100%;border-radius:12px;">` : ""}
+        ${imageTop}
         ${item.excerpt ? `<p>${escapeHtml(item.excerpt)}</p>` : ""}
         <div style="white-space:pre-wrap;line-height:1.9;">${escapeHtml(item.body)}</div>
+        ${imageBottom}
         ${link ? `<p><a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer">関連ページを開く</a></p>` : ""}
       </article>
     `;
@@ -97,14 +110,8 @@
     }
 
     if (hash.startsWith("#news/")) {
-      const slug = hash.slice("#news/".length);
-      const item = items.find((news) => news.slug === slug);
-
-      if (item) {
-        renderDetail(item);
-      } else {
-        renderList(items);
-      }
+      const item = items.find((news) => news.slug === hash.slice(6));
+      item ? renderDetail(item) : renderList(items);
     }
   }
 
@@ -112,17 +119,14 @@
     const response = await fetch(API_URL, { cache: "no-store" });
     const data = await response.json();
 
-    if (!response.ok || !data.ok || !Array.isArray(data.items)) {
-      return;
-    }
+    if (!response.ok || !data.ok || !Array.isArray(data.items)) return;
 
     renderTicker(data.items);
     route(data.items);
-
     window.addEventListener("hashchange", () => route(data.items));
   }
 
   start().catch(() => {
-    /* 通信できない時は、既存のNEWS表示を残す */
+    /* API接続に失敗した時は既存NEWS表示を残す */
   });
 })();
