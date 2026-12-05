@@ -24,7 +24,8 @@ export default {
         return jsonResponse(
           {
             ok: false,
-            error: "Supabaseへの接続確認に失敗しました。"
+            error: "Supabaseへの接続確認に失敗しました。",
+            supabase_status: response.status
           },
           500
         );
