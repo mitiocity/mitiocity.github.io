@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#05060b">
+<title>フリック入力くんZ</title>
+<style>
+:root{--bg:#05060b;--panel:#101522;--cyan:#27e8ff;--blue:#2475ff;--red:#ff3159;--gold:#ffd34f;--text:#f5f9ff;--muted:#91a1bd}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--text);font-family:"Hiragino Sans","Yu Gothic",sans-serif;touch-action:manipulation;overscroll-behavior:none}
+body:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(120deg,transparent 46%,#27e8ff16 46.3%,transparent 46.7%),linear-gradient(300deg,transparent 55%,#ff315912 55.3%,transparent 55.7%),repeating-linear-gradient(0deg,#ffffff08 0 1px,transparent 1px 4px)}
+.screen{display:none;width:100%;min-height:100svh;padding:max(16px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom));flex-direction:column;align-items:center;justify-content:center}
+.screen.active{display:flex}
+.brand{text-align:center;line-height:.9;transform:skew(-7deg);margin-bottom:28px}
+.brand small{display:block;color:var(--cyan);font-size:clamp(17px,5vw,26px);font-weight:900;letter-spacing:.13em;text-shadow:0 0 15px var(--cyan)}
+.brand h1{margin:5px 0 0;font-size:clamp(44px,13vw,76px);font-weight:1000;letter-spacing:-.08em;background:linear-gradient(#fff 0 35%,#27e8ff 36% 58%,#2164ff 59%);color:transparent;background-clip:text;-webkit-background-clip:text;filter:drop-shadow(4px 4px #07276f) drop-shadow(0 0 14px #27e8ff)}
+.z{color:var(--red);text-shadow:4px 4px #7d0018,0 0 18px var(--red)}
+.subtitle,.note{text-align:center;color:var(--muted);line-height:1.8}.subtitle{font-size:14px;margin:0 0 25px}.note{font-size:11px;margin:16px 0 0}
+.btn{border:2px solid var(--cyan);border-radius:4px;min-width:min(88vw,340px);padding:17px 20px;color:#06121b;background:linear-gradient(135deg,#fff,#27e8ff 54%,#318cff);box-shadow:0 0 20px #27e8ff88;font:900 22px/1 inherit;letter-spacing:.12em}.btn:active{transform:scale(.97)}
+#count{font-size:min(42vw,180px);font-weight:1000;font-style:italic;color:var(--cyan);text-shadow:0 0 15px var(--cyan),0 0 45px #1d65ff;animation:pulse .7s infinite alternate}@keyframes pulse{to{transform:scale(1.12) rotate(-4deg);color:#fff}}
+.hud{display:flex;width:100%;max-width:650px;justify-content:space-between;gap:10px;margin-bottom:13px;font-weight:900}.hud div{border-left:3px solid var(--cyan);padding-left:8px;font-size:11px;letter-spacing:.1em;color:var(--muted)}.hud div:last-child{border-left:0;border-right:3px solid var(--red);padding-left:0;padding-right:8px;text-align:right}.hud strong{display:block;color:#fff;font-size:clamp(18px,5vw,27px);letter-spacing:.02em}
+.gamewrap{width:100%;max-width:650px;margin:auto 0}.label{margin-bottom:8px;color:var(--cyan);font-size:11px;font-weight:900;letter-spacing:.18em}.inputlabel{margin:23px 0 8px;color:var(--gold);font-size:11px;font-weight:900;letter-spacing:.18em}
+#target{width:100%;overflow:hidden;white-space:nowrap;padding:14px 10px 18px;border-top:1px solid #27e8ff99;border-bottom:1px solid #27e8ff99;font-weight:900;line-height:1.25;color:#fff;text-shadow:0 0 14px #ffffff44}
+#answer{width:100%;height:64px;border:2px solid #4e628c;border-radius:4px;outline:0;background:#040914f2;color:var(--cyan);caret-color:var(--gold);padding:10px 14px;font:900 22px/1.2 "Hiragino Sans","Yu Gothic",sans-serif;letter-spacing:.04em;-webkit-user-select:text;user-select:text}#answer:focus{border-color:var(--cyan);box-shadow:0 0 16px #27e8ff55}
+#mistake{min-height:22px;margin-top:8px;color:var(--red);font-size:13px;font-weight:900}.warning{animation:shake .32s}@keyframes shake{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+.card{width:min(92vw,520px);padding:22px 18px 18px;border:1px solid #27e8ffaa;background:#101522ed;box-shadow:0 0 28px #27e8ff33;text-align:center}.card h2{margin:0;color:var(--cyan);font-size:14px;letter-spacing:.18em}.rank{margin:10px 0;color:var(--gold);font-size:clamp(23px,7vw,34px);font-weight:1000;text-shadow:0 0 13px #ffd34f88}.final{font:900 clamp(43px,13vw,68px)/1 ui-monospace,Consolas,monospace;letter-spacing:-.06em}.speed{color:var(--muted);font-size:13px;margin:8px 0 17px}#details{max-height:24svh;overflow:auto;border-top:1px solid #30415f;margin:12px 0 18px;text-align:left}.detail{display:flex;gap:8px;padding:8px 2px;border-bottom:1px solid #4c608755;font-size:12px}.detail b{color:var(--cyan);width:27px}.detail span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.detail time{color:var(--gold);font-family:monospace;font-weight:900}
+#rotate{display:none;position:fixed;z-index:99;inset:0;background:#05060b;color:var(--cyan);align-items:center;justify-content:center;text-align:center;font-weight:900;line-height:1.8}@media(orientation:landscape) and (max-height:650px){#rotate{display:flex}}
+</style>
+</head>
+<body>
+<div id="rotate">スマホを縦にして<br>フリック入力くんZを起動せよ</div>
+
+<main id="start" class="screen active">
+  <div class="brand"><small>超・高速フリック試験機</small><h1>フリック入力くん<span class="z">Z</span></h1></div>
+  <p class="subtitle">スマホ標準の日本語フリック入力で挑め。<br>全10問を打ち抜き、最速の称号をつかめ。</p>
+  <button id="startBtn" class="btn">START</button>
+  <p class="note">日本語フリックキーボードを有効にしてから開始してください。<br>ミスした文字以降は自動で消去されます。</p>
+</main>
+
+<main id="countdown" class="screen"><div id="count">3</div></main>
+
+<main id="game" class="screen">
+  <div class="hud">
+    <div>MISSION<strong id="questionNo">01 / 10</strong></div>
+    <div>TOTAL TIME<strong id="timer">00:00.00</strong></div>
+  </div>
+  <div class="gamewrap">
+    <div class="label">TARGET</div>
+    <div id="target"></div>
+    <div class="inputlabel">FLICK INPUT</div>
+    <input id="answer" type="text" inputmode="text" lang="ja" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+    <div id="mistake"></div>
+  </div>
+</main>
+
+<main id="result" class="screen">
+  <div class="brand" style="margin-bottom:18px"><small>MISSION COMPLETE</small><h1 style="font-size:clamp(34px,10vw,55px)">RESULT<span class="z">Z</span></h1></div>
+  <section class="card">
+    <h2>YOUR TITLE</h2>
+    <div id="rank" class="rank"></div>
+    <div id="finalTime" class="final"></div>
+    <div id="speed" class="speed"></div>
+    <div id="details"></div>
+    <button id="retryBtn" class="btn">RETRY</button>
+  </section>
+</main>
+
+<script>
+const questions=`とりぷるえっくすみちを
+てーぶるうぇあらいおっと
+おーばいせぶん
+ざぶろめんたうんめたりかんず
+ふぁいぶぴーすみにけすとら
+おーでぃおぷろとこる
+なごみっち
+さうんどがちゃ
+どちょっきゅうめーたー
+じぇんたすびーとる
+じぇんとぴあ
+じぇんとりす
+じぇんたうるす
+じぇうぇるばーすすとーん
+ざぞじぇっくさいん
+じゅうにしんしょう
+いーじぇんてむ
+もーしょんへいず
+るなぽりりずむ
+きめらのっくす
+いき
+ぺてぃてだんす
+ありとるふぇいばりっと
+さいれんとろあ
+せいひつのもり
+あうとおぶぴーすあーてぃふぁくつ
+ぼんふぁいあ
+まいすくりぶるぶっく
+ぞーんあうと
+すぺーすあうと
+ぐらびてぃ
+けいぶ
+あくちのいど
+らんたのいど
+ぱらでぃす
+ほのぼの
+いーえーでぃー
+むだい
+むげんそうくみきょく
+うぃんぐどくりーちゃー
+いんでぃあんすぱいす
+いやし
+あんたいとる
+すこびる
+ふぁーすとくらい
+はっきんぐらいふ
+るーすてぃふらわーず
+それでもちきゅうはまわってる
+うだつ
+ねこのうた
+わんこ
+ふぁんきーえめらるど
+ももたろう
+ざほわいとほえーるおぶえんぱいあ
+ありげーたー
+らすとねーむ
+ぷりんせすいんなぺいんてぃんぐ
+れぽーと
+れつあくごっど
+のーずむれっど
+ばっじゃー
+はたらきたい
+るーぷ
+すてれおたいぷらいたー
+はなのようにかれんなきみへ
+ちーたー
+げんじつとうひ
+おいこーだぬき
+めんざいふ
+きまじー
+どるふぃん
+むちゅう
+ごったぼでぃおいる
+みゅーじっくふぁん
+あいまいのまいんど
+えんぺらーおぶぺんぎん
+ちっらーなー
+そらをわかつあかききつね
+やまをうがつみどりのたぬき
+やみをすべるしっこくのぶた
+ふおんぶんしこうぞう
+べすとおぶあんのくろっく
+ふぁーしーる
+ぴやーるせー
+なくしものはくぶつかん
+とるにたらないうた
+いかりのてんしょっく
+ごーふぁー
+ぴーちゃーかるねーわーらー
+くりーむぱい
+ひぽぽたます
+ばーはる
+にんげんてとりす
+すきぴっぴぴざぴっつぁ
+いんぱら
+たすびぃーる
+ぷれすすたーと
+れんあいすかべんじゃー
+たいまーたいまー
+じぇりーふぃっしゅ
+なうくり
+ぴくせるぷれいぐらうんど
+にこちんどなー
+こうげんこうてんはんのう
+かかぽ
+あさふぁるた
+いれぎゅらーず
+ほうかごせーぶ
+ちゃんねるきんぐだむ
+あれれ
+らま
+ちぱーふぁーうったる
+さまーかーとりっじ
+とぅるーらばー
+みーたいむ
+まなてぃー
+そーちょへっどばんぐ
+ぶれいんろっと
+こんてにゅー
+うっぷす
+くうていちゃ
+なむばっと
+ぐーるなん
+たいにーひーろーず
+じゆうなはくちょう
+ひげ
+おぽっさむ
+あまぬーんらがーお`.split("\n");
+
+const $=id=>document.getElementById(id);
+let selected=[],current=0,results=[],playing=false,composing=false,startAt=0,qStart=0,audio;
+
+function show(id){["start","countdown","game","result"].forEach(x=>$(x).classList.toggle("active",x===id))}
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function time(ms){let m=Math.floor(ms/60000),s=Math.floor(ms%60000/1000),c=Math.floor(ms%1000/10);return `${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}.${String(c).padStart(2,"0")}`}
+function vibrate(x){if(navigator.vibrate)navigator.vibrate(x)}
+function sound(type){
+  if(!audio)return;
+  const o=audio.createOscillator(),g=audio.createGain(),n=audio.currentTime;
+  o.type=type==="miss"?"sawtooth":"square";
+  o.frequency.value=type==="miss"?135:type==="clear"?880:520;
+  g.gain.setValueAtTime(.045,n);g.gain.exponentialRampToValueAtTime(.001,n+(type==="clear"?.15:.08));
+  o.connect(g).connect(audio.destination);o.start(n);o.stop(n+(type==="clear"?.15:.08));
+}
+function fit(){
+  let text=selected[current]||"",available=Math.min(innerWidth-55,620),size=48;
+  const c=document.createElement("canvas").getContext("2d");
+  c.font=`900 ${size}px sans-serif`;size=Math.floor(size*available/Math.max(c.measureText(text).width,1));
+  $("target").style.fontSize=Math.max(16,Math.min(48,size))+"px";
+}
+function question(){
+  $("questionNo").textContent=`${String(current+1).padStart(2,"0")} / 10`;
+  $("target").textContent=selected[current];$("answer").value="";$("mistake").textContent="";
+  fit();qStart=performance.now();setTimeout(()=>$("answer").focus({preventScroll:true}),30);
+}
+function tick(){if(!playing)return;$("timer").textContent=time(performance.now()-startAt);requestAnimationFrame(tick)}
+function rank(cpm){
+  if(cpm>=280)return"08. フリックの極意";
+  if(cpm>=245)return"07. スーパーフリッカーブルー";
+  if(cpm>=210)return"06. スーパーフリッカーゴッド";
+  if(cpm>=180)return"05. スーパーフリッカーⅢ";
+  if(cpm>=155)return"04. スーパーフリッカーⅡ";
+  if(cpm>=130)return"03. スーパーフリッカー";
+  if(cpm>=105)return"02. フリッカー";
+  if(cpm>=80)return"01. フリック赤たん";
+  return"00. 誤字るん";
+}
+function finish(){
+  playing=false;
+  const total=performance.now()-startAt,chars=selected.join("").length,cpm=chars/(total/60000);
+  $("finalTime").textContent=time(total);$("rank").textContent=rank(cpm);
+  $("speed").textContent=`入力速度 ${cpm.toFixed(1)} 文字／分　｜　総文字数 ${chars}文字`;
+  $("details").innerHTML=results.map((r,i)=>`<div class="detail"><b>${String(i+1).padStart(2,"0")}</b><span>${r.text}</span><time>${time(r.ms)}</time></div>`).join("");
+  sound("clear");vibrate([60,40,120]);show("result");
+}
+function check(){
+  if(!playing||composing)return;
+  const expected=selected[current],typed=$("answer").value;
+  let n=0;while(n<typed.length&&n<expected.length&&typed[n]===expected[n])n++;
+  if(n<typed.length){
+    $("answer").value=expected.slice(0,n);$("mistake").textContent="WARNING：入力エラー。正しい位置から再入力せよ。";
+    $("answer").classList.remove("warning");void $("answer").offsetWidth;$("answer").classList.add("warning");
+    sound("miss");vibrate(35);return;
+  }
+  $("mistake").textContent="";
+  if(typed===expected){
+    results.push({text:expected,ms:performance.now()-qStart});sound("clear");vibrate(28);current++;
+    current===10?setTimeout(finish,160):setTimeout(question,150);
+  }
+}
+async function begin(){
+  if(!audio)audio=new(window.AudioContext||window.webkitAudioContext)();
+  await audio.resume();selected=shuffle(questions).slice(0,10);current=0;results=[];show("countdown");
+  const seq=["3","2","1","GO!"];let i=0;
+  const next=()=>{
+    $("count").textContent=seq[i];sound(i===3?"clear":"count");vibrate(i===3?55:20);
+    if(i===3){setTimeout(()=>{show("game");playing=true;startAt=performance.now();question();requestAnimationFrame(tick)},620);return}
+    i++;setTimeout(next,800);
+  };next();
+}
+$("startBtn").onclick=begin;$("retryBtn").onclick=begin;
+$("answer").addEventListener("compositionstart",()=>composing=true);
+$("answer").addEventListener("compositionend",()=>{composing=false;check()});
+$("answer").addEventListener("input",check);
+addEventListener("resize",fit);
+document.addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});
+document.addEventListener("gesturechange",e=>e.preventDefault(),{passive:false});
+document.addEventListener("gestureend",e=>e.preventDefault(),{passive:false});
+document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+document.addEventListener("dblclick",e=>e.preventDefault(),{passive:false});
+</script>
+</body>
+</html>
