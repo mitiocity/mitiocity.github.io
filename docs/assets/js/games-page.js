@@ -4,10 +4,10 @@
   みちを市ポータルサイトのGAMEページ専用処理。
 
   #page/games が開かれた時だけ、
-  とーたるえいと❣️ ver1.3の専用カードを表示する。
+  ゲーム一覧カードを表示する。
 
-  カードを押すと、縦持ち落下パズル版
-  total-eight_mobile.html を開く。
+  - とーたるえいと❣️ ver1.3
+  - フリック入力くんZ
 */
 
 (() => {
@@ -92,6 +92,62 @@
                 class="mitiocity-game-card__ring mitiocity-game-card__ring--three"
               >
                 2
+              </i>
+            </div>
+          </div>
+        </a>
+
+        <a
+          class="mitiocity-game-card"
+          href="/flick-nyuryoku-kun-z.html"
+          aria-label="フリック入力くんZをはじめる"
+        >
+          <div class="mitiocity-game-card__inner">
+            <div class="mitiocity-game-card__content">
+              <p class="mitiocity-game-card__eyebrow">
+                FLICK INPUT CHALLENGE
+              </p>
+
+              <h2 class="mitiocity-game-card__title">
+                フリック入力くんZ
+              </h2>
+
+              <p class="mitiocity-game-card__description">
+                スマホ標準の日本語フリック入力で、<br>
+                全10問の最速称号をつかめ。
+              </p>
+
+              <span class="mitiocity-game-card__start">
+                挑戦する
+              </span>
+            </div>
+
+            <div
+              class="mitiocity-game-card__visual"
+              aria-hidden="true"
+            >
+              <i class="mitiocity-game-card__halo"></i>
+
+              <i class="mitiocity-game-card__orb">
+                あ
+              </i>
+
+              <i
+                class="mitiocity-game-card__ring mitiocity-game-card__ring--one"
+              >
+                か
+              </i>
+
+              <i
+                class="mitiocity-game-card__ring mitiocity-game-card__ring--two"
+              >
+                さ
+              </i>
+
+              <i
+                class="mitiocity-game-card__ring mitiocity-game-card__ring--three"
+              >
+                た
               </i>
             </div>
           </div>
