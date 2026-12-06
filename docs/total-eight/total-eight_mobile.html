@@ -14,7 +14,7 @@
   --pink: #ff58c8;
   --cyan: #55eaff;
   --yellow: #ffe66d;
-  --white: #fff;
+  --white: #ffffff;
   --text: #f5efff;
   --muted: #a99bc7;
   --cell-gap: 5px;
@@ -36,8 +36,7 @@ html, body {
   touch-action: none;
   background: var(--bg);
   color: var(--text);
-  font-family: system-ui, -apple-system, BlinkMacSystemFont,
-               "Segoe UI", sans-serif;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   user-select: none;
   -webkit-user-select: none;
 }
@@ -49,14 +48,14 @@ body {
 
 button {
   border: none;
-  color: white;
+  color: var(--white);
   font: inherit;
   cursor: pointer;
   touch-action: manipulation;
 }
 
 button:active {
-  transform: scale(.97);
+  transform: scale(0.97);
 }
 
 #app {
@@ -90,19 +89,27 @@ button:active {
   display: flex;
 }
 
+/* TITLE SCREEN */
 #titleScreen {
   position: relative;
   justify-content: center;
   align-items: center;
   text-align: center;
-  padding: 18px 12px;
+  padding: 14px 12px;
+  gap: 10px;
+}
+
+.logoBox {
+  display: inline-block;
+  max-width: 100%;
 }
 
 .logo {
-  font-size: clamp(34px, 10vw, 52px);
+  font-size: clamp(26px, 8.2vw, 44px);
   font-weight: 1000;
-  letter-spacing: -2px;
+  letter-spacing: -1.5px;
   line-height: 1.1;
+  white-space: nowrap;
   text-shadow:
     0 0 12px #ff53d9,
     0 0 35px #8e36ff;
@@ -113,49 +120,124 @@ button:active {
   display: block;
   text-align: right;
   font-size: 12px;
+  font-weight: 800;
   color: #d5c0ff;
-  margin-top: 4px;
-  padding-right: 8px;
+  margin-top: 3px;
+  padding-right: 4px;
 }
 
 .catch {
-  margin: 18px 0 28px;
-  font-size: 16px;
+  margin: 2px 0 4px;
+  font-size: clamp(13px, 3.8vw, 15px);
   color: #d8c8ff;
-  letter-spacing: 2px;
+  letter-spacing: 1.5px;
+}
+
+.difficultyBox {
+  width: min(100%, 340px);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.difficultyLabel {
+  font-size: 11px;
+  font-weight: 800;
+  color: #c8b6f2;
+  letter-spacing: 1px;
+}
+
+.difficultyGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+
+.diffBtn {
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: #24183b;
+  border: 1px solid #57407a;
+  color: #dfd3fa;
+  font-size: 13px;
+  font-weight: 800;
+  transition: 0.15s;
+}
+
+.diffBtn.active {
+  background: linear-gradient(135deg, #b82994, #5d29b8);
+  border-color: #ff9be8;
+  color: var(--white);
+  box-shadow: 0 0 12px #d946ef66;
 }
 
 .menuButtons {
   width: min(100%, 320px);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
 }
 
 .mainBtn {
-  padding: 14px;
-  border-radius: 18px;
+  padding: 12px;
+  border-radius: 16px;
   background: linear-gradient(135deg, #d92ea9, #7636d8);
   box-shadow: 0 5px 0 #45236c, 0 0 20px #b33dcb55;
   font-weight: 900;
-  font-size: 18px;
+  font-size: 17px;
 }
 
 .subBtn {
-  padding: 12px;
-  border-radius: 14px;
+  padding: 10px;
+  border-radius: 13px;
   background: #302348;
   border: 1px solid #6d5593;
   font-weight: 700;
+  font-size: 14px;
 }
 
+.portalBtn {
+  background: #221736;
+  border-color: #543e78;
+  color: #dcd0f5;
+}
+
+#audioUnlockBtn {
+  display: none;
+  padding: 9px 12px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #ff45b8, #7b3fe4);
+  border: 1px solid #ffc2ec;
+  font-size: 12px;
+  font-weight: 900;
+  box-shadow: 0 0 14px #ff45b888;
+}
+
+#audioUnlockBtn.show {
+  display: inline-block;
+}
+
+#soundBtn {
+  position: absolute;
+  right: 10px;
+  top: max(8px, env(safe-area-inset-top));
+  padding: 6px 10px;
+  border-radius: 11px;
+  background: #30214b;
+  border: 1px solid #77559a;
+  font-size: 11px;
+  font-weight: 800;
+  z-index: 4;
+}
+
+/* GAME SCREEN */
 #gameScreen {
-  gap: 5px;
+  gap: 4px;
 }
 
 .hud {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr 1.35fr;
+  grid-template-columns: 1fr 0.75fr 0.9fr 1.35fr 0.85fr;
   gap: 4px;
   flex-shrink: 0;
 }
@@ -163,7 +245,7 @@ button:active {
 .hudItem {
   min-width: 0;
   text-align: center;
-  padding: 5px 2px;
+  padding: 4px 2px;
   border-radius: 9px;
   background: #271a40;
   border: 1px solid #493361;
@@ -172,35 +254,67 @@ button:active {
 .hudLabel {
   font-size: 9px;
   color: #ad9bce;
-  line-height: 1;
+  line-height: 1.1;
 }
 
 .hudValue {
   font-size: clamp(12px, 3.5vw, 15px);
   font-weight: 900;
-  line-height: 1.4;
+  line-height: 1.3;
   white-space: nowrap;
 }
 
 #stageXP {
-  font-size: clamp(10px, 3vw, 12px);
+  font-size: clamp(10px, 2.9vw, 12px);
+}
+
+#soundBtnGame {
+  width: 100%;
+  height: 100%;
+  min-height: 36px;
+  padding: 3px 2px;
+  border-radius: 9px;
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.gameAudioBanner {
+  display: none;
+  flex-shrink: 0;
+  justify-content: center;
+}
+
+.gameAudioBanner.show {
+  display: flex;
+}
+
+#audioUnlockBtnGame {
+  width: 100%;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #ff45b8, #7b3fe4);
+  border: 1px solid #ffc2ec;
+  font-size: 11px;
+  font-weight: 900;
+  box-shadow: 0 0 12px #ff45b877;
 }
 
 .overGauge {
   display: flex;
   justify-content: center;
   gap: 8px;
-  padding: 2px 0;
+  padding: 1px 0;
   flex-shrink: 0;
 }
 
 .gauge {
   width: 24px;
-  height: 9px;
+  height: 8px;
   border-radius: 20px;
   background: #3a2c4b;
   border: 1px solid #614568;
-  transition: .2s;
+  transition: 0.2s;
 }
 
 .gauge.on {
@@ -211,10 +325,10 @@ button:active {
 }
 
 #status {
-  height: 25px;
+  height: 22px;
   flex-shrink: 0;
   text-align: center;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 900;
   letter-spacing: 1.5px;
   color: var(--cyan);
@@ -233,30 +347,36 @@ button:active {
 
 .nextLane {
   border-radius: 9px;
-  padding: 3px;
+  padding: 2px 3px;
   background: #211633;
   border: 1px solid #48335e;
   text-align: center;
   min-width: 0;
 }
 
+.nextLane.fullLane {
+  opacity: 0.55;
+  border-color: #7c3a5e;
+}
+
 .laneName {
   font-size: 9px;
-  letter-spacing: .5px;
+  letter-spacing: 0.5px;
   color: #b8a3db;
   font-weight: 800;
 }
 
 .nextPiece {
-  height: 29px;
+  height: 26px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .nextPiece .piece {
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
+  font-size: 13px;
 }
 
 .boardWrap {
@@ -267,20 +387,24 @@ button:active {
   padding: 5px;
   border: 2px solid #674b88;
   border-radius: 14px;
-  background:
-    linear-gradient(180deg, #160e2c, #100b20);
+  background: linear-gradient(180deg, #160e2c, #100b20);
   box-shadow:
     inset 0 0 20px #5d2e8a30,
     0 0 15px #7c3dbe22;
 }
 
 .board {
+  position: relative;
   flex: 1;
   min-height: 0;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   grid-template-rows: repeat(8, 1fr);
   gap: var(--cell-gap);
+}
+
+.board, .boardWrap, .cell {
+  touch-action: none;
 }
 
 .cell {
@@ -296,13 +420,9 @@ button:active {
   overflow: visible;
 }
 
-.cell.activeCell {
-  border-color: #ff73d9;
-  box-shadow: inset 0 0 12px #ff56ca40;
-}
-
 .cell.laneHighlight {
   background: #372447;
+  border-color: #7c49a8;
 }
 
 .piece {
@@ -314,9 +434,9 @@ button:active {
   justify-content: center;
   z-index: 2;
   font-weight: 1000;
-  font-size: clamp(13px, 4vw, 23px);
+  font-size: clamp(13px, 4vw, 22px);
   line-height: 1;
-  color: white;
+  color: var(--white);
   text-shadow:
     0 2px 3px #000,
     0 0 6px #000;
@@ -337,12 +457,12 @@ button:active {
   inset: 3px;
   border-radius: 50%;
   border: 1px solid var(--pieceColor);
-  opacity: .5;
+  opacity: 0.5;
 }
 
 .orbPiece {
   border-radius: 50%;
-  border: 2px solid #ffffff;
+  border: 2px solid var(--white);
   background:
     radial-gradient(circle at 30% 25%, #ffffffaa 0%, transparent 25%),
     radial-gradient(circle at 35% 30%, var(--pieceColor), #171022 95%);
@@ -353,30 +473,23 @@ button:active {
 
 .starPiece {
   color: #fff8a0;
-  font-size: clamp(18px, 5vw, 26px);
+  font-size: clamp(18px, 5vw, 25px);
   text-shadow: 0 0 8px #ffdb39;
 }
 
 .falling {
   position: absolute;
   z-index: 10;
-  width: 0;
-  height: 0;
   pointer-events: none;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: top .12s linear, left .12s ease;
+  transition: top 0.11s linear, left 0.1s ease;
 }
 
 .falling .piece {
-  width: 82%;
-  height: 82%;
-}
-
-.boardFoot {
-  height: 3px;
-  flex-shrink: 0;
+  width: 84%;
+  height: 84%;
 }
 
 .bottomControls {
@@ -384,7 +497,7 @@ button:active {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 3px 0;
+  padding: 2px 0;
 }
 
 .hint {
@@ -392,18 +505,20 @@ button:active {
   text-align: center;
   font-size: 10px;
   color: #a999c5;
-  line-height: 1.4;
+  line-height: 1.35;
 }
 
 .pauseBtn {
   flex-shrink: 0;
-  padding: 8px 22px;
+  padding: 7px 18px;
   border-radius: 12px;
   font-weight: 900;
+  font-size: 13px;
   background: #54317b;
   border: 1px solid #a276d2;
 }
 
+/* OVERLAY */
 #overlay {
   position: absolute;
   inset: 0;
@@ -434,10 +549,10 @@ button:active {
 }
 
 .overlayTitle {
-  font-size: 25px;
+  font-size: 24px;
   font-weight: 1000;
-  margin-bottom: 14px;
-  color: #fff;
+  margin-bottom: 12px;
+  color: var(--white);
   text-shadow: 0 0 10px #ff6be1;
 }
 
@@ -466,6 +581,7 @@ button:active {
   background: linear-gradient(135deg, #f044c3, #7e3be0);
 }
 
+/* EFFECTS */
 #effects {
   position: absolute;
   inset: 0;
@@ -481,29 +597,31 @@ button:active {
   transform: translate(-50%, -50%);
   font-weight: 1000;
   text-align: center;
-  color: white;
+  color: var(--white);
   text-shadow:
     0 0 8px currentColor,
     0 0 25px currentColor,
     0 4px 5px #000;
   white-space: nowrap;
-  animation: effectPop .9s ease-out forwards;
+  animation: effectPop 0.9s ease-out forwards;
 }
 
 .effectText.over {
-  color: #ff4bbd;
-  font-size: clamp(60px, 22vw, 110px);
+  color: #ff49bd;
+  font-size: clamp(64px, 24vw, 118px);
+  animation: overFloatUp 1s ease-out forwards;
 }
 
 .effectText.level {
   color: #ffe66d;
   font-size: clamp(38px, 13vw, 70px);
+  animation: levelPop 2.1s ease-out forwards;
 }
 
 .effectText.fever {
   color: #ff7fe6;
-  font-size: clamp(44px, 15vw, 80px);
-  animation: feverAnim 1.5s ease-in-out forwards;
+  font-size: clamp(46px, 16vw, 84px);
+  animation: feverShowcase 1.6s ease-in-out forwards;
 }
 
 .effectText.clear {
@@ -512,16 +630,17 @@ button:active {
 }
 
 .effectText.count {
-  color: #fff;
+  color: var(--white);
   font-size: clamp(65px, 22vw, 115px);
 }
 
 .effectText.ready {
   color: #ffe66d;
-  font-size: clamp(30px, 11vw, 60px);
-  animation: readyAnim 1.1s ease forwards;
+  font-size: clamp(34px, 12vw, 66px);
+  animation: readyAnim 0.95s ease forwards;
 }
 
+/* TUTORIAL & HISTORY */
 #tutorialScreen,
 #historyScreen {
   padding: 8px;
@@ -532,63 +651,40 @@ button:active {
   background: #211633;
   border: 1px solid #6d5593;
   border-radius: 20px;
-  padding: 20px 17px;
+  padding: 18px 16px;
+  max-height: 100%;
+  overflow-y: auto;
 }
 
 .pageTitle {
-  font-size: 23px;
+  font-size: 21px;
   font-weight: 1000;
   color: #ff88e3;
   text-align: center;
-  margin-bottom: 18px;
+  margin-bottom: 14px;
 }
 
 .pageBody {
-  line-height: 1.9;
-  font-size: 14px;
-  min-height: 180px;
+  line-height: 1.85;
+  font-size: 13.5px;
+  min-height: 170px;
   white-space: pre-line;
 }
 
 .pageFooter {
   display: flex;
   gap: 10px;
-  margin-top: 18px;
+  margin-top: 14px;
 }
 
 .pageFooter button {
   flex: 1;
   border-radius: 12px;
-  padding: 12px;
+  padding: 11px;
   background: #52347a;
   font-weight: 800;
+  font-size: 13px;
 }
-
-#soundBtn {
-  position: absolute;
-  right: 10px;
-  top: max(10px, env(safe-area-inset-top));
-  padding: 7px 10px;
-  border-radius: 12px;
-  background: #30214b;
-  border: 1px solid #77559a;
-  font-size: 11px;
-  z-index: 3;
-}
-#gameScreen #soundBtnGame {
-  position: static;
-  width: 100%;
-  height: 100%;
-  min-height: 38px;
-  padding: 3px 2px;
-  border-radius: 9px;
-  font-size: 10px;
-  white-space: nowrap;
-}
-.hud { grid-template-columns: 1fr 1fr 1fr 1.35fr .8fr; }
-.board { position: relative; }
-.board, .boardWrap, .cell { touch-action: none; }
-
 
 @keyframes logoPulse {
   0%, 100% { transform: scale(1); }
@@ -597,44 +693,60 @@ button:active {
 
 @keyframes gaugeBlink {
   0%, 100% { opacity: 1; }
-  50% { opacity: .4; }
+  50% { opacity: 0.45; }
 }
 
 @keyframes effectPop {
-  0% { opacity: 0; transform: translate(-50%, -50%) scale(.4); }
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.4); }
   20% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
   100% { opacity: 0; transform: translate(-50%, -65%) scale(1); }
 }
 
-@keyframes feverAnim {
-  0% { opacity: 0; transform: translate(-50%, -50%) scale(.2) rotate(-30deg); }
-  30% { opacity: 1; transform: translate(-50%, -50%) scale(1.2) rotate(10deg); }
-  60% { transform: translate(-50%, -50%) scale(.95) rotate(-6deg); }
-  100% { opacity: 0; transform: translate(-50%, -65%) scale(1.3) rotate(8deg); }
+@keyframes overFloatUp {
+  0% { opacity: 0; transform: translate(-50%, -40%) scale(0.6); }
+  18% { opacity: 1; transform: translate(-50%, -48%) scale(1.15); }
+  100% { opacity: 0; transform: translate(-50%, -95%) scale(1); }
+}
+
+@keyframes levelPop {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3) rotate(-8deg); }
+  18% { opacity: 1; transform: translate(-50%, -50%) scale(1.22) rotate(3deg); }
+  80% { opacity: 1; transform: translate(-50%, -52%) scale(1.05) rotate(0deg); }
+  100% { opacity: 0; transform: translate(-50%, -68%) scale(0.95); }
+}
+
+@keyframes feverShowcase {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.25) rotate(-25deg); }
+  22% { opacity: 1; transform: translate(-50%, -50%) scale(1.28) rotate(8deg); }
+  45% { transform: translate(-50%, -54%) scale(1.12) rotate(-6deg); }
+  68% { transform: translate(-50%, -48%) scale(1.2) rotate(5deg); }
+  100% { opacity: 0; transform: translate(-50%, -68%) scale(1.35) rotate(0deg); }
 }
 
 @keyframes readyAnim {
-  0% { opacity: 0; transform: translate(-50%, -50%) scale(.15); }
-  30% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
-  70% { transform: translate(-50%, -50%) scale(1); }
-  100% { opacity: 0; transform: translate(-50%, -50%) scale(.9); }
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.2); }
+  25% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
+  75% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(0.9); }
 }
 
 @media (max-height: 690px) {
   .hudItem { padding: 3px 1px; }
-  #status { height: 20px; font-size: 11px; }
-  .nextPiece { height: 23px; }
-  .nextPiece .piece { width: 20px; height: 20px; }
+  #status { height: 19px; font-size: 11px; }
+  .nextPiece { height: 22px; }
+  .nextPiece .piece { width: 19px; height: 19px; font-size: 11px; }
   .boardWrap { padding: 3px; }
   :root { --cell-gap: 3px; }
   .bottomControls { padding: 1px 0; }
-  .pauseBtn { padding: 6px 17px; }
+  .pauseBtn { padding: 6px 15px; }
 }
 
-@media (max-height: 600px) {
-  .catch { margin: 10px 0 18px; }
-  .mainBtn { padding: 10px; }
-  .subBtn { padding: 9px; }
+@media (max-height: 610px) {
+  #titleScreen { gap: 6px; padding: 10px; }
+  .catch { margin: 0; }
+  .mainBtn { padding: 10px; font-size: 15px; }
+  .subBtn { padding: 8px; font-size: 13px; }
+  .diffBtn { padding: 7px 8px; font-size: 12px; }
 }
 </style>
 </head>
@@ -642,28 +754,39 @@ button:active {
 <body>
 <div id="app">
 
-
   <!-- TITLE -->
   <section id="titleScreen" class="screen active">
-  <button id="soundBtn" onclick="toggleSound()">🔇 音 OFF</button>
-    <div>
+    <button id="soundBtn" type="button" onclick="toggleSound()">🔊 音 ON</button>
+
+    <div class="logoBox">
       <div class="logo">とーたるえいと❣️</div>
       <div class="version">ver1.3</div>
     </div>
 
     <div class="catch">落として、つないで、合計8。</div>
 
+    <div class="difficultyBox" role="group" aria-label="難易度選択">
+      <div class="difficultyLabel">難易度を選択</div>
+      <div class="difficultyGrid">
+        <button type="button" class="diffBtn" data-difficulty="easy" onclick="selectDifficulty('easy')">かんたん</button>
+        <button type="button" class="diffBtn active" data-difficulty="normal" onclick="selectDifficulty('normal')">ふつう</button>
+        <button type="button" class="diffBtn" data-difficulty="hard" onclick="selectDifficulty('hard')">むずかしい</button>
+        <button type="button" class="diffBtn" data-difficulty="veryhard" onclick="selectDifficulty('veryhard')">たいへん</button>
+      </div>
+    </div>
+
     <div class="menuButtons">
-      <button class="mainBtn" onclick="startGame()">▶ スタート</button>
-      <button class="subBtn" onclick="showTutorial()">📖 チュートリアル</button>
-      <button class="subBtn" onclick="showHistory()">🛠 改修履歴</button>
-      <button class="subBtn" onclick="refreshGame()">🔄 更新</button>
+      <button type="button" id="audioUnlockBtn" onclick="unlockAudioManually()">🔊 音を有効化</button>
+      <button type="button" class="mainBtn" onclick="startGame()">▶ スタート</button>
+      <button type="button" class="subBtn" onclick="showTutorial()">📖 チュートリアル</button>
+      <button type="button" class="subBtn" onclick="showHistory()">🛠 改修履歴</button>
+      <button type="button" class="subBtn" onclick="refreshGame()">🔄 更新</button>
+      <button type="button" class="subBtn portalBtn" onclick="returnToPortal()">🏠 ポータルへ戻る</button>
     </div>
   </section>
 
   <!-- GAME -->
   <section id="gameScreen" class="screen">
-
     <div class="hud">
       <div class="hudItem">
         <div class="hudLabel">経験値</div>
@@ -682,9 +805,14 @@ button:active {
 
       <div class="hudItem">
         <div class="hudLabel">STAGE XP</div>
-        <div class="hudValue" id="stageXP">0 / 1,800</div>
+        <div class="hudValue" id="stageXP">0 / 5,400</div>
       </div>
-      <button id="soundBtnGame" class="hudItem" onclick="toggleSound()">🔇 音 OFF</button>
+
+      <button type="button" id="soundBtnGame" class="hudItem" onclick="toggleSound()">🔊 音 ON</button>
+    </div>
+
+    <div class="gameAudioBanner" id="gameAudioBanner">
+      <button type="button" id="audioUnlockBtnGame" onclick="unlockAudioManually()">🔊 音を有効化</button>
     </div>
 
     <div class="overGauge" id="overGauge">
@@ -708,9 +836,8 @@ button:active {
         レーンをタップ：移動<br>
         同じレーンを再タップ：即落下
       </div>
-      <button class="pauseBtn" onclick="pauseGame()">⏸ 中断</button>
+      <button type="button" class="pauseBtn" onclick="pauseGame()">⏸ 中断</button>
     </div>
-
   </section>
 
   <!-- TUTORIAL -->
@@ -719,11 +846,11 @@ button:active {
       <div class="pageTitle" id="tutorialTitle">チュートリアル</div>
       <div class="pageBody" id="tutorialBody"></div>
       <div class="pageFooter">
-        <button onclick="tutorialPrev()">◀ 前へ</button>
-        <button onclick="tutorialNext()">次へ ▶</button>
+        <button type="button" onclick="tutorialPrev()">◀ 前へ</button>
+        <button type="button" onclick="tutorialNext()">次へ ▶</button>
       </div>
       <div class="pageFooter">
-        <button onclick="showScreen('titleScreen')">メニューへ戻る</button>
+        <button type="button" onclick="showScreen('titleScreen')">メニューへ戻る</button>
       </div>
     </div>
   </section>
@@ -734,7 +861,7 @@ button:active {
       <div class="pageTitle">改修履歴 ver1.3</div>
       <div class="pageBody" id="historyBody"></div>
       <div class="pageFooter">
-        <button onclick="showScreen('titleScreen')">メニューへ戻る</button>
+        <button type="button" onclick="showScreen('titleScreen')">メニューへ戻る</button>
       </div>
     </div>
   </section>
@@ -756,16 +883,46 @@ button:active {
 
 /* =========================================================
    とーたるえいと❣️ ver1.3
-   Single-file mobile game
+   Single-file mobile 4-lane drop puzzle
 ========================================================= */
 
 const COLS = 4;
 const ROWS = 8;
 const START_TIME = 300;
 const FEVER_TIME = 8;
+const MAX_OVER = 5;
+const MAX_LEVEL = 5;
+const BASE_XP = 1000;
+const BGM_VOLUME = 0.5;
+const END_BGM_VOLUME = 0.7;
+const PORTAL_URL = "https://mitiocity.com/#page/games";
 
-const STAGE_TARGETS = [3600, 7200, 10800, 21600, 32400];
-const DROP_SPEEDS = [1800, 1650, 1450, 1050, 1050];
+const DIFFICULTIES = {
+  easy: {
+    label: "かんたん",
+    starRate: 0.07,
+    targets: [3600, 7200, 10800, 21600, 32400],
+    speeds: [1800, 1650, 1450, 1050, 1050]
+  },
+  normal: {
+    label: "ふつう",
+    starRate: 0.05,
+    targets: [5400, 10800, 16200, 32400, 48600],
+    speeds: [1800, 1650, 1450, 1050, 1050]
+  },
+  hard: {
+    label: "むずかしい",
+    starRate: 0.03,
+    targets: [7200, 14400, 21600, 43200, 64800],
+    speeds: [1800, 1650, 1450, 1050, 1050]
+  },
+  veryhard: {
+    label: "たいへん",
+    starRate: 0.02,
+    targets: [9000, 18000, 27000, 54000, 81000],
+    speeds: [1600, 1450, 1250, 900, 900]
+  }
+};
 
 const RING_COLORS = [
   "#dffaff",
@@ -789,88 +946,79 @@ const TUTORIAL_PAGES = [
   {
     title: "1. リングを落とそう",
     body:
-`上から数字付きリングが落ちてきます。
+`上から数字付きリング（1〜4）が落ちてきます。
 
-4本のレーンの好きな場所をタップすると、
-落下中のリングを別レーンへ移動できます。
+別のレーンをタップすると、
+落下中のリングをそのレーンへ移動できます。
 
-移動してもリングの高さはリセットされません。
-空いている同じ高さのマスへ移動します。`
+すでに落下した高さより上には戻らず、
+移動先の現在位置にピースがある場合は移動できません。`
   },
   {
     title: "2. 同じレーンを再タップ",
     body:
-`落下中リングがいるレーンをもう一度タップ！
+`落下中リングがあるレーンをもう一度タップすると、
+そのレーンで着地できる最下部まで即落下して固定されます。
 
-リングはそのレーンの最下部、
-または積み上がったピースの直上まで
-一気に落下して固定されます。`
+移動先の現在位置が空いていれば、
+下にピースが積まれていてもその上へ自然に落下します。`
   },
   {
     title: "3. 合計8を作ろう！",
     body:
-`オーブとリング、またはリング同士の合計が
-8になると消去されます。
+`レーン内で接続しているオーブとリング、
+またはリング同士の合計が8になると消去されます。
 
-オーブがあるレーンの8消去では経験値獲得！
+オーブを含む合計8は経験値を獲得できます。
+リングだけの合計8も消えますが、経験値は入りません。
 
-リングだけのレーンも合計8で消えますが、
-経験値は獲得できません。`
+残ったリングは下へ詰まり、再び合計8になると連鎖します。`
   },
   {
     title: "4. 9以上はOVER LIMIT",
     body:
 `合計が9以上になるとオーバー！
+今回新しく固定したリングだけが消え、
+既存のリングとオーブは消えません。
 
-今回落としたリングだけが消え、
-オーバーゲージが1本増えます。
-
-5本点灯するとゲームオーバー！
-積みすぎには注意しましょう。`
+オーバーゲージは毎回1本増え、
+5本点灯するとゲームオーバーです。`
   },
   {
-    title: "5. ★リング",
+    title: "5. ★リングとFEVER",
     body:
-`低確率で★リングが出現します。
+`★リングを固定すると、そのレーンの既存ピースと★自身が消え、
+消した既存ピース1個につき1000経験値（空レーンなら1回分）を獲得します。
 
-★を固定すると、そのレーンのピースを
-すべて消去できます。
-
-消したピース数に応じて経験値獲得！
-全盤面を空にするとFEVER発動！
-
-FEVER中は経験値4倍！`
+オーブがなくなると完全空レーンにオーブが追加され、
+盤面が完全に空になると8秒間のFEVER発動！
+FEVER中は経験値が4倍になります。`
   }
 ];
 
 const HISTORY_TEXT =
 `ver1.3
 
-・縦持ちの4レーン落下パズルへ変更
-・リングだけの列も合計8で消えるよう修正
-・オーブ付きの合計8は経験値獲得
-・リングだけの合計8は経験値なし
-・9以上なら新リング消去とオーバーゲージ増加
-・LEVEL UP後もリングが必ず再開するよう修正
-・オーブ全消去後、完全に空のレーンだけへオーブ追加
-・リングが残るレーンにはオーブを追加しない
-・FEVER中は経験値4倍
-・縦持ちスマートフォン画面に最適化
-・落下リングは1～4、オーブは1～4
-・レベル経験値目標（倍増）：3600 / 7200 / 10800 / 21600 / 32400
-・Lv.5目標達成でゲームクリア、最大Lv.5
-・OVER LIMIT時は最上段リングを消去
-・音ボタンをHUD内に分離配置
-・ダブルタップ/ピンチズームを抑止
-・READY? → 3 → 2 → 1 → GO! 演出追加
-・LEVEL UP、FEVER、OVER LIMIT演出を追加
-・Web Audio APIによる効果音追加`;
+・縦持ちのスマホで遊びやすい4レーン落下パズルに変更
+・リングを上から落とす操作へ変更
+・合計8で消えるルールを整理
+・9以上で新しいリングだけが消えるよう改善
+・オーバーゲージ5本でゲームオーバー
+・全消去時にFEVERを追加
+・FEVER中の経験値を4倍に変更
+・レベルアップ時の演出を大きく派手に表示
+・レベルアップ後にリングが必ず再開するよう修正
+・オーブがない完全空レーンにだけオーブを追加
+・BGM、接続音、消去音を追加
+・難易度を4段階から選べるよう追加
+・ポータルへ戻るボタンを追加`;
 
 /* =========================================================
    GAME STATE
 ========================================================= */
 
 const game = {
+  difficulty: "normal",
   active: false,
   busy: false,
   paused: false,
@@ -887,14 +1035,19 @@ const game = {
   dropTimer: null,
   clockTimer: null,
   feverTimer: null,
-  audioEnabled: false,
+  fadeTimer: null,
+  audioEnabled: true,
+  audioBlocked: false,
   audioContext: null,
   bgm: null,
-  bgmFade: null,
-  combo: 0,
-  soundStep: 0,
+  bgmTrack: "",
+  tutorialPage: 0,
   session: 0
 };
+
+function getDiffConfig() {
+  return DIFFICULTIES[game.difficulty] || DIFFICULTIES.normal;
+}
 
 function newBoard() {
   return Array.from({ length: ROWS }, () =>
@@ -903,8 +1056,19 @@ function newBoard() {
 }
 
 /* =========================================================
-   SCREEN / UI
+   DIFFICULTY & NAVIGATION
 ========================================================= */
+
+function selectDifficulty(diffKey) {
+  if (!DIFFICULTIES[diffKey]) return;
+  game.difficulty = diffKey;
+
+  document.querySelectorAll(".diffBtn").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.difficulty === diffKey);
+  });
+
+  renderHUD();
+}
 
 function showScreen(id) {
   document.querySelectorAll(".screen").forEach(s => {
@@ -915,6 +1079,7 @@ function showScreen(id) {
   if (target) target.classList.add("active");
 
   hideOverlay();
+  syncAudioButtons();
 }
 
 function showTutorial() {
@@ -930,24 +1095,35 @@ function showHistory() {
 
 function renderTutorial() {
   const page = TUTORIAL_PAGES[game.tutorialPage];
-
   document.getElementById("tutorialTitle").textContent =
-    page.title + "  (" + (game.tutorialPage + 1) + "/5)";
-
+    page.title + " (" + (game.tutorialPage + 1) + "/" + TUTORIAL_PAGES.length + ")";
   document.getElementById("tutorialBody").textContent = page.body;
 }
 
 function tutorialNext() {
-  game.tutorialPage = Math.min(
-    game.tutorialPage + 1,
-    TUTORIAL_PAGES.length - 1
-  );
+  game.tutorialPage = Math.min(game.tutorialPage + 1, TUTORIAL_PAGES.length - 1);
   renderTutorial();
 }
 
 function tutorialPrev() {
   game.tutorialPage = Math.max(game.tutorialPage - 1, 0);
   renderTutorial();
+}
+
+function refreshGame() {
+  const url = new URL(window.location.href);
+  url.searchParams.set("refresh", Date.now());
+  window.location.href = url.toString();
+}
+
+function returnToPortal() {
+  game.session++;
+  game.active = false;
+  game.busy = false;
+  game.paused = false;
+  clearTimers();
+  stopBGM();
+  window.location.href = PORTAL_URL;
 }
 
 function showOverlay(title, text, buttons = []) {
@@ -957,10 +1133,11 @@ function showOverlay(title, text, buttons = []) {
   const area = document.getElementById("overlayButtons");
   area.innerHTML = "";
 
-  buttons.forEach((b, i) => {
+  buttons.forEach((b, idx) => {
     const button = document.createElement("button");
+    button.type = "button";
     button.textContent = b.label;
-    if (i === 0) button.classList.add("primary");
+    if (idx === 0) button.classList.add("primary");
     button.onclick = b.action;
     area.appendChild(button);
   });
@@ -984,7 +1161,6 @@ function showEffect(text, type = "", duration = 1000) {
   const div = document.createElement("div");
   div.className = "effectText " + type;
   div.textContent = text;
-
   root.appendChild(div);
 
   setTimeout(() => {
@@ -993,101 +1169,258 @@ function showEffect(text, type = "", duration = 1000) {
 }
 
 /* =========================================================
-   AUDIO
+   AUDIO (IMMEDIATE ZERO-VOLUME REAL BGM + FADE-IN + RETRY)
 ========================================================= */
 
-function initAudio() {
+function ensureAudioContext() {
   if (!game.audioContext) {
     const AC = window.AudioContext || window.webkitAudioContext;
-    if (AC) game.audioContext = new AC();
+    if (AC) {
+      game.audioContext = new AC();
+    }
+  }
+  return game.audioContext;
+}
+
+function clearFadeTimer() {
+  clearInterval(game.fadeTimer);
+  game.fadeTimer = null;
+}
+
+function fadeAudioTo(audio, targetVolume, durationMs = 800) {
+  clearFadeTimer();
+  if (!audio) return;
+
+  const startVolume = Math.max(0, Math.min(1, audio.volume));
+  const clampedTarget = Math.max(0, Math.min(1, targetVolume));
+  const steps = 16;
+  const intervalMs = Math.max(20, Math.floor(durationMs / steps));
+  let currentStep = 0;
+
+  game.fadeTimer = setInterval(() => {
+    currentStep++;
+    const progress = Math.min(1, currentStep / steps);
+    audio.volume = startVolume + (clampedTarget - startVolume) * progress;
+    if (progress >= 1) {
+      clearFadeTimer();
+    }
+  }, intervalMs);
+}
+
+function stopBGM() {
+  clearFadeTimer();
+  if (game.bgm) {
+    try {
+      game.bgm.pause();
+      game.bgm.currentTime = 0;
+    } catch (_) {}
+    game.bgm = null;
+  }
+  game.bgmTrack = "";
+}
+
+function createBGMElement(path, loop = true, volume = BGM_VOLUME) {
+  const audio = new Audio(path);
+  audio.loop = loop;
+  audio.playsInline = true;
+  audio.setAttribute("playsinline", "");
+  audio.volume = Math.max(0, Math.min(1, volume));
+  return audio;
+}
+
+/* Start real BGM immediately at volume 0 inside user gesture before any await */
+function startRealBGMZeroVolumeImmediate(path = getBGMPath(1)) {
+  if (!game.audioEnabled) return null;
+  stopBGM();
+
+  const audio = createBGMElement(path, true, 0);
+  game.bgm = audio;
+  game.bgmTrack = path;
+
+  const playPromise = audio.play();
+  if (playPromise && typeof playPromise.then === "function") {
+    playPromise.then(() => {
+      if (game.bgm === audio) {
+        audio.volume = 0;
+        game.audioBlocked = false;
+        syncAudioButtons();
+      }
+    }).catch(() => {
+      if (game.bgm === audio) {
+        game.audioBlocked = true;
+        syncAudioButtons();
+      }
+    });
+  }
+  return audio;
+}
+
+async function fadeInExistingBGM(targetVolume = BGM_VOLUME, durationMs = 800) {
+  if (!game.audioEnabled) return;
+
+  if (!game.bgm) {
+    await playBGM(getBGMPath(game.level), { fadeIn: true, targetVolume, durationMs });
+    return;
   }
 
-  if (game.audioContext && game.audioContext.state === "suspended") {
-    game.audioContext.resume();
+  game.bgm.volume = 0;
+  try {
+    await game.bgm.play();
+    game.audioBlocked = false;
+    syncAudioButtons();
+    fadeAudioTo(game.bgm, targetVolume, durationMs);
+  } catch (_) {
+    game.audioBlocked = true;
+    syncAudioButtons();
+  }
+}
+
+async function unlockAudioManually() {
+  game.audioEnabled = true;
+
+  const ctx = ensureAudioContext();
+  if (ctx && ctx.state === "suspended") {
+    try {
+      await ctx.resume();
+    } catch (_) {}
+  }
+
+  if (game.bgm) {
+    const desiredVol = game.active && !game.paused ? BGM_VOLUME : 0;
+    try {
+      await game.bgm.play();
+      game.audioBlocked = false;
+      syncAudioButtons();
+      if (desiredVol > 0) {
+        fadeAudioTo(game.bgm, desiredVol, 600);
+      } else {
+        game.bgm.volume = 0;
+      }
+      return;
+    } catch (_) {
+      game.audioBlocked = true;
+      syncAudioButtons();
+      return;
+    }
+  }
+
+  if (game.active && !game.paused) {
+    await playBGM(getBGMPath(game.level), { fadeIn: true, targetVolume: BGM_VOLUME });
+  } else {
+    game.audioBlocked = false;
+    syncAudioButtons();
+    tone(660, 0.1, "sine", 0.14);
+  }
+}
+
+function syncAudioButtons() {
+  const label = game.audioEnabled ? "🔊 音 ON" : "🔇 音 OFF";
+  const btnTitle = document.getElementById("soundBtn");
+  const btnGame = document.getElementById("soundBtnGame");
+  if (btnTitle) btnTitle.textContent = label;
+  if (btnGame) btnGame.textContent = label;
+
+  const showUnlock = Boolean(game.audioEnabled && game.audioBlocked);
+  const unlockBtn = document.getElementById("audioUnlockBtn");
+  const unlockBanner = document.getElementById("gameAudioBanner");
+  if (unlockBtn) {
+    unlockBtn.classList.toggle("show", showUnlock);
+  }
+  if (unlockBanner) {
+    unlockBanner.classList.toggle("show", showUnlock);
   }
 }
 
 function toggleSound() {
-  initAudio();
-  game.audioEnabled = !game.audioEnabled;
+  if (!game.audioEnabled) {
+    game.audioEnabled = true;
+    game.audioBlocked = false;
 
-  const buttons = [document.getElementById("soundBtn"), document.getElementById("soundBtnGame")].filter(Boolean);
+    const ctx = ensureAudioContext();
+    if (ctx && ctx.state === "suspended") {
+      ctx.resume().catch(() => {});
+    }
+    syncAudioButtons();
 
-  if (game.audioEnabled) {
-    buttons.forEach(button => button.textContent = "🔊 音 ON");
-    if (game.active && !game.paused) playBGM();
+    if (game.active && !game.paused) {
+      playBGM(getBGMPath(game.level), { fadeIn: true, targetVolume: BGM_VOLUME });
+    }
   } else {
-    buttons.forEach(button => button.textContent = "🔇 音 OFF");
+    game.audioEnabled = false;
+    game.audioBlocked = false;
     stopBGM();
+    syncAudioButtons();
   }
 }
 
-function tone(freq, duration = .12, type = "sine", volume = .18,
-              delay = 0) {
+function tone(freq, duration = 0.12, type = "sine", volume = 0.16, delay = 0) {
   if (!game.audioEnabled) return;
-
-  initAudio();
-  const ctx = game.audioContext;
+  const ctx = ensureAudioContext();
   if (!ctx) return;
 
-  const start = ctx.currentTime + delay;
+  if (ctx.state === "suspended") {
+    ctx.resume().catch(() => {});
+  }
 
-  const oscillator = ctx.createOscillator();
+  const start = ctx.currentTime + delay;
+  const osc = ctx.createOscillator();
   const gain = ctx.createGain();
 
-  oscillator.type = type;
-  oscillator.frequency.setValueAtTime(freq, start);
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, start);
 
   gain.gain.setValueAtTime(0.0001, start);
-  gain.gain.exponentialRampToValueAtTime(volume, start + .01);
+  gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, volume), start + 0.01);
   gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
 
-  oscillator.connect(gain);
+  osc.connect(gain);
   gain.connect(ctx.destination);
 
-  oscillator.start(start);
-  oscillator.stop(start + duration + .03);
+  osc.start(start);
+  osc.stop(start + duration + 0.03);
 }
 
+/* Electronic "Gachan" lock-in sound */
 function soundConnect() {
-  tone(160, .1, "square", .12);
-  tone(100, .14, "triangle", .18, .03);
+  tone(190, 0.045, "square", 0.15, 0);
+  tone(95, 0.08, "sawtooth", 0.16, 0.025);
+  tone(520, 0.05, "square", 0.11, 0.045);
+  tone(140, 0.09, "triangle", 0.18, 0.055);
 }
 
 function soundOver() {
-  tone(523, .22, "triangle", .15);
-  tone(392, .25, "triangle", .15, .18);
-  tone(294, .28, "triangle", .15, .38);
-  tone(196, .35, "triangle", .15, .58);
+  tone(523.25, 0.2, "triangle", 0.15, 0);
+  tone(392.0, 0.22, "triangle", 0.15, 0.16);
+  tone(293.66, 0.25, "triangle", 0.15, 0.34);
+  tone(196.0, 0.32, "triangle", 0.15, 0.54);
 }
 
-function soundClear(combo = 0) {
-  const notes = [261.63, 293.66, 329.63, 349.23,
-                 392, 440, 493.88, 523.25];
+/* C Major scale shifted up by 1 whole tone (2 semitones) per LEVEL */
+function soundClear(chainIndex = 0) {
+  const cMajor = [261.63, 293.66, 329.63, 349.23, 392.0, 440.0, 493.88, 523.25];
+  const levelTranspose = Math.pow(2, (game.level - 1) * (2 / 12));
+  const stepInterval = Math.max(0.045, 0.115 - chainIndex * 0.024);
 
-  const speed = Math.max(.065, .13 - combo * .015);
-
-  for (let i = 0; i < 8; i++) {
-    tone(notes[i] * Math.pow(1.05946, game.level - 1),
-         .12, "sine", .11, i * speed);
+  for (let i = 0; i < cMajor.length; i++) {
+    tone(cMajor[i] * levelTranspose, 0.11, "sine", 0.13, i * stepInterval);
   }
 }
 
 function soundStar() {
-  tone(880, .12, "sine", .16);
-  tone(1174, .15, "sine", .14, .08);
-  tone(1568, .22, "sine", .13, .16);
+  tone(880, 0.11, "sine", 0.16, 0);
+  tone(1174.66, 0.14, "sine", 0.14, 0.07);
+  tone(1567.98, 0.2, "sine", 0.13, 0.14);
 }
 
 function soundLevelUp() {
-  [440, 554, 659, 880, 1108].forEach((f, i) => {
-    tone(f, .2, "sine", .16, i * .1);
+  [440, 554.37, 659.25, 880, 1108.73].forEach((f, i) => {
+    tone(f, 0.2, "sine", 0.16, i * 0.09);
   });
 }
 
 function soundFever() {
-  [523, 659, 784, 1046, 1318].forEach((f, i) => {
-    tone(f, .3, "sine", .17, i * .08);
+  [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+    tone(f, 0.28, "sine", 0.17, i * 0.07);
   });
 }
 
@@ -1095,66 +1428,85 @@ function getBGMPath(level) {
   if (level <= 3) {
     return `assets/audio/bgm/LEVEL-${level}.mp3`;
   }
-
   if (level === 4) {
-    return Math.random() < .5
+    return Math.random() < 0.5
       ? "assets/audio/bgm/LEVEL-4-a.mp3"
       : "assets/audio/bgm/LEVEL-4-b.mp3";
   }
-
-  return Math.random() < .5
+  return Math.random() < 0.5
     ? "assets/audio/bgm/LEVEL-5-a.mp3"
     : "assets/audio/bgm/LEVEL-5-b.mp3";
 }
 
-function playBGM(path = getBGMPath(game.level)) {
+async function playBGM(path = getBGMPath(game.level), options = {}) {
   if (!game.audioEnabled) return;
+  const { fadeIn = false, targetVolume = BGM_VOLUME, durationMs = 800 } = options;
 
   stopBGM();
 
-  const audio = new Audio(path);
-  audio.loop = true;
-  audio.volume = .5;
-  audio.addEventListener("ended", () => {
-    if (game.active && !game.paused && game.audioEnabled && game.level >= 5 && game.bgm === audio) {
-      audio.currentTime = 0;
-      audio.play().catch(() => {});
+  const audio = createBGMElement(path, true, fadeIn ? 0 : targetVolume);
+  game.bgm = audio;
+  game.bgmTrack = path;
+
+  try {
+    await audio.play();
+    game.audioBlocked = false;
+    if (fadeIn) {
+      fadeAudioTo(audio, targetVolume, durationMs);
     }
-  });
-
-  game.bgm = audio;
-  audio.play().catch(() => {});
-}
-
-function stopBGM() {
-  if (game.bgm) {
-    try {
-      game.bgm.pause();
-      game.bgm.currentTime = 0;
-    } catch(e) {}
-    game.bgm = null;
+  } catch (_) {
+    game.audioBlocked = true;
   }
+  syncAudioButtons();
 }
 
-function playEndBGM(path) {
+async function playEndBGM(path) {
   stopBGM();
   if (!game.audioEnabled) return;
 
-  const audio = new Audio(path);
-  audio.loop = false;
-  audio.volume = .7;
+  const audio = createBGMElement(path, false, END_BGM_VOLUME);
   game.bgm = audio;
-  audio.play().catch(() => {});
+  game.bgmTrack = path;
+
+  try {
+    await audio.play();
+    game.audioBlocked = false;
+  } catch (_) {
+    game.audioBlocked = true;
+  }
+  syncAudioButtons();
 }
 
 /* =========================================================
-   GAME START / RESET
+   GAME FLOW & TIMERS
 ========================================================= */
 
-function startGame() {
-  initAudio();
+function clearTimers() {
+  clearInterval(game.dropTimer);
+  clearInterval(game.clockTimer);
+  clearInterval(game.feverTimer);
+  clearFadeTimer();
+  game.dropTimer = null;
+  game.clockTimer = null;
+  game.feverTimer = null;
+}
+
+async function startGame() {
+  game.audioEnabled = true;
+
+  /* Start real BGM immediately at volume 0 before any await for Safari gesture unlock */
+  startRealBGMZeroVolumeImmediate(getBGMPath(1));
+
+  const ctx = ensureAudioContext();
+  if (ctx && ctx.state === "suspended") {
+    try {
+      await ctx.resume();
+    } catch (_) {}
+  }
 
   game.session++;
+  const sessionId = game.session;
+
   clearTimers();
 
   game.active = false;
@@ -1170,13 +1522,6 @@ function startGame() {
   game.feverTime = 0;
   game.falling = null;
   game.board = newBoard();
-  game.combo = 0;
-  game.soundStep = 0;
-
-  stopBGM();
-
-  showScreen("gameScreen");
-  hideOverlay();
 
   for (let c = 0; c < COLS; c++) {
     game.board[ROWS - 1][c] = createOrb();
@@ -1184,57 +1529,44 @@ function startGame() {
 
   game.nextRings = Array.from({ length: COLS }, () => generateRing());
 
+  showScreen("gameScreen");
+  hideOverlay();
   renderAll();
   startClock();
 
-  countdown(game.session);
+  await runCountdown(sessionId);
 }
 
-function refreshGame() {
-  const url = new URL(window.location.href);
-  url.searchParams.set("refresh", Date.now());
-  window.location.href = url.toString();
-}
+async function runCountdown(sessionId) {
+  const steps = ["READY?", "3", "2", "1", "GO!"];
 
-function clearTimers() {
-  clearInterval(game.dropTimer);
-  clearInterval(game.clockTimer);
-  clearInterval(game.feverTimer);
+  for (let i = 0; i < steps.length; i++) {
+    if (sessionId !== game.session) return;
 
-  game.dropTimer = null;
-  game.clockTimer = null;
-  game.feverTimer = null;
-}
-
-async function countdown(session) {
-  const sequence = ["READY?", "3", "2", "1", "GO!"];
-
-  for (let i = 0; i < sequence.length; i++) {
-    if (session !== game.session) return;
-
-    showEffect(sequence[i],
-      i === 0 ? "ready" : "count",
-      900);
-
+    const label = steps[i];
     if (i === 0) {
+      showEffect(label, "ready", 900);
       setStatus("GET READY", "var(--yellow)");
-    } else if (i === 4) {
-      setStatus("DROP RING");
+      await wait(900);
+    } else if (i < 4) {
+      showEffect(label, "count", 750);
+      tone(440 + (3 - i) * 90, 0.11, "sine", 0.12, 0);
+      await wait(750);
     } else {
-      tone(440 + (3 - i) * 80, .12, "sine", .1);
+      showEffect(label, "count", 750);
+      setStatus("DROP RING");
+      if (game.audioEnabled) {
+        await fadeInExistingBGM(BGM_VOLUME, 800);
+      }
+      await wait(650);
     }
-
-    await wait(i === 0 ? 950 : 800);
   }
 
-  if (session !== game.session) return;
+  if (sessionId !== game.session) return;
 
   game.active = true;
   game.busy = false;
-
-  if (game.audioEnabled) playBGM();
-
-  spawnRing();
+  spawnSingleRing();
   startDropTimer();
   renderAll();
 }
@@ -1243,12 +1575,144 @@ function wait(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
 }
 
+function startClock() {
+  clearInterval(game.clockTimer);
+  game.clockTimer = setInterval(() => {
+    if (!game.active || game.paused || game.busy) return;
+    game.time = Math.max(0, game.time - 1);
+    renderHUD();
+    if (game.time <= 0) {
+      gameOver("TIME UP");
+    }
+  }, 1000);
+}
+
+function startDropTimer() {
+  clearInterval(game.dropTimer);
+  const cfg = getDiffConfig();
+  const speed = cfg.speeds[Math.min(game.level - 1, cfg.speeds.length - 1)];
+
+  game.dropTimer = setInterval(() => {
+    if (!game.active || game.busy || game.paused) return;
+    if (!game.falling) return;
+    dropOneStep();
+  }, speed);
+}
+
+function pauseGame() {
+  if (!game.active || game.busy || game.paused) return;
+
+  game.paused = true;
+  clearInterval(game.dropTimer);
+  game.dropTimer = null;
+  clearFadeTimer();
+
+  if (game.bgm) {
+    try { game.bgm.pause(); } catch (_) {}
+  }
+
+  showOverlay(
+    "PAUSE",
+    "ゲームを中断しています。",
+    [
+      { label: "つづける", action: resumeGame },
+      { label: "リトライ", action: retryGame },
+      { label: "メニューへ戻る", action: returnMenu }
+    ]
+  );
+}
+
+function resumeGame() {
+  hideOverlay();
+  game.paused = false;
+
+  if (game.audioEnabled && game.bgm) {
+    game.bgm.volume = BGM_VOLUME;
+    game.bgm.play().then(() => {
+      game.audioBlocked = false;
+      syncAudioButtons();
+    }).catch(() => {
+      game.audioBlocked = true;
+      syncAudioButtons();
+    });
+  }
+
+  if (!game.falling) {
+    spawnSingleRing();
+  }
+  startDropTimer();
+  renderAll();
+}
+
+function retryGame() {
+  hideOverlay();
+  startGame();
+}
+
+function returnMenu() {
+  game.session++;
+  game.active = false;
+  game.busy = false;
+  game.paused = false;
+  game.fever = false;
+  game.feverTime = 0;
+  game.falling = null;
+
+  clearTimers();
+  stopBGM();
+  showScreen("titleScreen");
+}
+
+function gameOver(reason = "TIME UP または OVER LIMIT") {
+  if (!game.active) return;
+
+  game.active = false;
+  game.busy = true;
+  game.fever = false;
+
+  clearTimers();
+  setStatus("GAME OVER", "var(--pink)");
+  playEndBGM("assets/audio/bgm/GAMEOVER.mp3");
+
+  showOverlay(
+    "GAME OVER",
+    `${reason}\n\nLEVEL ${game.level}\nTOTAL XP ${game.totalXP.toLocaleString()}`,
+    [
+      { label: "リトライ", action: retryGame },
+      { label: "メニューへ戻る", action: returnMenu }
+    ]
+  );
+}
+
+function gameClear() {
+  if (!game.active) return;
+
+  game.active = false;
+  game.busy = true;
+  game.fever = false;
+
+  clearTimers();
+  setStatus("GAME CLEAR!", "var(--yellow)");
+  showEffect("GAME CLEAR!", "clear", 2400);
+  playEndBGM("assets/audio/bgm/OvercameHardships.mp3");
+
+  showOverlay(
+    "GAME CLEAR!",
+    `LEVEL 5 達成！\n\nTOTAL XP ${game.totalXP.toLocaleString()}\n\nおめでとうございます！`,
+    [
+      { label: "もう一度プレイ", action: retryGame },
+      { label: "メニューへ戻る", action: returnMenu }
+    ]
+  );
+}
+
 /* =========================================================
-   PIECES
+   PIECES & SPAWN / MOVEMENT
 ========================================================= */
 
 function createOrb() {
   return {
+    id: "orb_" + Math.random().toString(36).slice(2),
     type: "orb",
     value: Math.floor(Math.random() * 4) + 1,
     color: ORB_COLORS[Math.floor(Math.random() * ORB_COLORS.length)]
@@ -1256,44 +1720,458 @@ function createOrb() {
 }
 
 function generateRing() {
-  if (Math.random() < .05) {
+  const cfg = getDiffConfig();
+  if (Math.random() < cfg.starRate) {
     return {
+      id: "star_" + Math.random().toString(36).slice(2),
       type: "star",
       value: 0,
       color: "#ffe66d"
     };
   }
-
-  const value = Math.floor(Math.random() * 4) + 1;
-
   return {
+    id: "ring_" + Math.random().toString(36).slice(2),
     type: "ring",
-    value,
+    value: Math.floor(Math.random() * 4) + 1,
     color: RING_COLORS[Math.floor(Math.random() * RING_COLORS.length)]
   };
 }
 
 function makePieceElement(piece) {
   const div = document.createElement("div");
-
   if (piece.type === "orb") {
     div.className = "piece orbPiece";
     div.style.setProperty("--pieceColor", piece.color);
-    div.textContent = piece.value;
+    div.textContent = String(piece.value);
   } else if (piece.type === "star") {
     div.className = "piece starPiece";
     div.textContent = "★";
   } else {
     div.className = "piece ringPiece";
     div.style.setProperty("--pieceColor", piece.color);
-    div.textContent = piece.value;
+    div.textContent = String(piece.value);
   }
-
   return div;
 }
 
+function isLaneFull(col) {
+  return game.board[0][col] !== null;
+}
+
+function getAvailableSpawnLanes() {
+  const lanes = [];
+  for (let c = 0; c < COLS; c++) {
+    if (!isLaneFull(c)) {
+      lanes.push(c);
+    }
+  }
+  return lanes;
+}
+
+function spawnSingleRing() {
+  if (!game.active || game.busy || game.paused) return;
+  if (game.falling) return;
+
+  const availableLanes = getAvailableSpawnLanes();
+  if (availableLanes.length === 0) {
+    gameOver("BOARD FULL");
+    return;
+  }
+
+  const lane = availableLanes[Math.floor(Math.random() * availableLanes.length)];
+  const piece = game.nextRings[lane] || generateRing();
+  game.nextRings[lane] = generateRing();
+
+  game.falling = {
+    col: lane,
+    row: 0,
+    piece
+  };
+
+  if (!game.fever) {
+    setStatus("DROP RING");
+  }
+  renderAll();
+}
+
+function dropOneStep() {
+  if (!game.falling) return;
+
+  const { col, row } = game.falling;
+  const nextRow = row + 1;
+
+  if (nextRow >= ROWS || game.board[nextRow][col] !== null) {
+    lockFallingPiece();
+    return;
+  }
+
+  game.falling.row = nextRow;
+  renderFalling();
+  renderBoardHighlights();
+}
+
+function tapLane(col) {
+  if (!game.active || game.busy || game.paused) return;
+  if (!game.falling) return;
+
+  if (game.falling.col === col) {
+    instantDrop();
+    return;
+  }
+
+  const currentRow = game.falling.row;
+  if (currentRow < 0 || currentRow >= ROWS) return;
+  if (game.board[currentRow][col] !== null) {
+    return;
+  }
+
+  game.falling.col = col;
+  renderAll();
+}
+
+function instantDrop() {
+  if (!game.falling || game.busy) return;
+
+  const col = game.falling.col;
+  let row = game.falling.row;
+
+  while (row + 1 < ROWS && game.board[row + 1][col] === null) {
+    row++;
+  }
+
+  game.falling.row = row;
+  renderFalling();
+  lockFallingPiece();
+}
+
 /* =========================================================
-   RENDER
+   LOCK, MATCH, CHAIN, OVER LIMIT, STAR, FEVER, LEVEL UP
+========================================================= */
+
+function getLaneEntries(col) {
+  const items = [];
+  for (let r = 0; r < ROWS; r++) {
+    if (game.board[r][col] !== null) {
+      items.push({ row: r, piece: game.board[r][col] });
+    }
+  }
+  return items;
+}
+
+function getLaneSum(col) {
+  return getLaneEntries(col).reduce((acc, item) => {
+    if (item.piece.type === "star") return acc;
+    return acc + item.piece.value;
+  }, 0);
+}
+
+function laneHasOrb(col) {
+  return getLaneEntries(col).some(item => item.piece.type === "orb");
+}
+
+function compactLane(col) {
+  const stacked = [];
+  for (let r = ROWS - 1; r >= 0; r--) {
+    if (game.board[r][col] !== null) {
+      stacked.push(game.board[r][col]);
+    }
+  }
+  for (let r = 0; r < ROWS; r++) {
+    game.board[r][col] = null;
+  }
+  let writeRow = ROWS - 1;
+  for (const piece of stacked) {
+    game.board[writeRow][col] = piece;
+    writeRow--;
+  }
+}
+
+function awardEightXP(chainIndex) {
+  const mult = game.fever ? 4 : 1;
+  const gained = BASE_XP * mult;
+  game.totalXP += gained;
+  game.stageXP += gained;
+  renderHUD();
+}
+
+async function lockFallingPiece() {
+  if (!game.falling || game.busy) return;
+
+  const sessionId = game.session;
+  game.busy = true;
+
+  const falling = game.falling;
+  game.falling = null;
+
+  const col = falling.col;
+  const newPiece = falling.piece;
+
+  let targetRow = falling.row;
+  if (game.board[targetRow][col] !== null) {
+    targetRow = ROWS - 1;
+    while (targetRow >= 0 && game.board[targetRow][col] !== null) {
+      targetRow--;
+    }
+  }
+
+  /* Do not increment over gauge solely because a lane is full */
+  if (targetRow < 0) {
+    if (getAvailableSpawnLanes().length === 0) {
+      gameOver("BOARD FULL");
+      return;
+    }
+    game.busy = false;
+    spawnSingleRing();
+    return;
+  }
+
+  game.board[targetRow][col] = newPiece;
+  soundConnect();
+  renderAll();
+  await wait(80);
+
+  if (sessionId !== game.session || !game.active) return;
+
+  if (newPiece.type === "star") {
+    await resolveStarLane(col, newPiece.id, sessionId);
+  } else {
+    await resolveNormalLane(col, newPiece.id, sessionId);
+  }
+
+  if (sessionId !== game.session || !game.active) return;
+
+  await handleEmptyOrbsAndFever(sessionId);
+  if (sessionId !== game.session || !game.active) return;
+
+  await checkStageProgression(sessionId);
+  if (sessionId !== game.session || !game.active) return;
+
+  if (getAvailableSpawnLanes().length === 0) {
+    gameOver("BOARD FULL");
+    return;
+  }
+
+  game.busy = false;
+  spawnSingleRing();
+  renderAll();
+}
+
+async function resolveStarLane(col, starId, sessionId) {
+  const entries = getLaneEntries(col);
+  const existingCount = entries.filter(item => item.piece.id !== starId).length;
+  const xpCount = Math.max(1, existingCount);
+
+  soundStar();
+  setStatus("STAR CLEAR!", "var(--yellow)");
+  showEffect("★ STAR CLEAR ★", "clear", 1000);
+
+  for (let i = 0; i < xpCount; i++) {
+    awardEightXP(0);
+  }
+
+  for (let r = 0; r < ROWS; r++) {
+    game.board[r][col] = null;
+  }
+
+  renderAll();
+  await wait(450);
+  if (sessionId !== game.session || !game.active) return;
+}
+
+async function resolveNormalLane(col, newlyPlacedId, sessionId) {
+  let chainCount = 0;
+  let checkNewPieceOverflow = true;
+
+  while (game.active && sessionId === game.session) {
+    compactLane(col);
+
+    const entries = getLaneEntries(col);
+    const sum = getLaneSum(col);
+    const hasOrb = laneHasOrb(col);
+
+    if (sum === 8 && entries.length > 0) {
+      chainCount++;
+      if (hasOrb) {
+        setStatus(chainCount > 1 ? `CHAIN ×${chainCount}` : "TOTAL 8!");
+        awardEightXP(chainCount - 1);
+      } else {
+        setStatus("RING CLEAR!");
+      }
+
+      soundClear(chainCount - 1);
+
+      for (const item of entries) {
+        game.board[item.row][col] = null;
+      }
+
+      renderAll();
+      await wait(380);
+      if (sessionId !== game.session || !game.active) return;
+
+      compactLane(col);
+      checkNewPieceOverflow = false;
+      continue;
+    }
+
+    if (sum >= 9 && checkNewPieceOverflow) {
+      setStatus("OVER LIMIT", "var(--pink)");
+      showEffect(String(sum), "over", 1000);
+      soundOver();
+
+      /* Remove ONLY the newly fixed ring; keep all existing rings and orbs untouched */
+      for (let r = 0; r < ROWS; r++) {
+        if (game.board[r][col] && game.board[r][col].id === newlyPlacedId) {
+          game.board[r][col] = null;
+          break;
+        }
+      }
+
+      game.over++;
+      renderGauge();
+      renderAll();
+
+      await wait(850);
+      if (sessionId !== game.session || !game.active) return;
+
+      if (game.over >= MAX_OVER) {
+        gameOver("OVER LIMIT");
+        return;
+      }
+
+      compactLane(col);
+      checkNewPieceOverflow = false;
+      continue;
+    }
+
+    break;
+  }
+}
+
+function countOrbsOnBoard() {
+  let count = 0;
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      if (game.board[r][c] && game.board[r][c].type === "orb") {
+        count++;
+      }
+    }
+  }
+  return count;
+}
+
+function isBoardCompletelyEmpty() {
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      if (game.board[r][c] !== null) return false;
+    }
+  }
+  return true;
+}
+
+async function handleEmptyOrbsAndFever(sessionId) {
+  if (countOrbsOnBoard() > 0) return;
+
+  if (isBoardCompletelyEmpty()) {
+    await triggerFever(sessionId);
+    return;
+  }
+
+  /* Add orbs ONLY to lanes that are completely empty (no remaining rings) */
+  for (let c = 0; c < COLS; c++) {
+    let isLaneCompletelyEmpty = true;
+    for (let r = 0; r < ROWS; r++) {
+      if (game.board[r][c] !== null) {
+        isLaneCompletelyEmpty = false;
+        break;
+      }
+    }
+    if (isLaneCompletelyEmpty) {
+      game.board[ROWS - 1][c] = createOrb();
+    }
+  }
+
+  renderAll();
+}
+
+async function triggerFever(sessionId) {
+  game.fever = true;
+  game.feverTime = FEVER_TIME;
+
+  setStatus("FEVER ×4", "#ff78e8");
+  showEffect("FEVER!", "fever", 1550);
+  soundFever();
+
+  await wait(1100);
+  if (sessionId !== game.session || !game.active) return;
+
+  for (let c = 0; c < COLS; c++) {
+    game.board[ROWS - 1][c] = createOrb();
+  }
+  renderAll();
+
+  clearInterval(game.feverTimer);
+  game.feverTimer = setInterval(() => {
+    if (!game.active || game.paused || game.busy) return;
+    game.feverTime -= 0.1;
+    if (game.feverTime <= 0) {
+      game.fever = false;
+      game.feverTime = 0;
+      clearInterval(game.feverTimer);
+      game.feverTimer = null;
+      if (game.active) {
+        setStatus("DROP RING");
+      }
+    }
+  }, 100);
+
+  await wait(250);
+}
+
+async function checkStageProgression(sessionId) {
+  const cfg = getDiffConfig();
+  const target = cfg.targets[game.level - 1];
+
+  if (game.stageXP < target) return;
+
+  if (game.level >= MAX_LEVEL) {
+    gameClear();
+    return;
+  }
+
+  game.busy = true;
+  clearInterval(game.dropTimer);
+  game.dropTimer = null;
+
+  game.level++;
+  game.stageXP = 0;
+  game.time = START_TIME;
+  renderHUD();
+
+  setStatus("LEVEL UP!", "var(--yellow)");
+  showEffect(`LEVEL ${game.level}!`, "level", 2000);
+  soundLevelUp();
+
+  await wait(2000);
+  if (sessionId !== game.session || !game.active) return;
+
+  if (game.audioEnabled) {
+    await playBGM(getBGMPath(game.level), { fadeIn: true, targetVolume: BGM_VOLUME });
+  }
+  if (sessionId !== game.session || !game.active) return;
+
+  if (getAvailableSpawnLanes().length === 0) {
+    gameOver("BOARD FULL");
+    return;
+  }
+
+  game.busy = false;
+  spawnSingleRing();
+  startDropTimer();
+  renderAll();
+}
+
+/* =========================================================
+   RENDERING
 ========================================================= */
 
 function renderAll() {
@@ -1305,36 +2183,27 @@ function renderAll() {
 }
 
 function renderHUD() {
-  document.getElementById("totalXP").textContent =
-    game.totalXP.toLocaleString();
+  const cfg = getDiffConfig();
+  const target = cfg.targets[Math.min(game.level - 1, cfg.targets.length - 1)];
 
-  document.getElementById("levelDisplay").textContent =
-    game.level;
-
-  document.getElementById("timeDisplay").textContent =
-    Math.max(0, Math.ceil(game.time));
-
-  const target = STAGE_TARGETS[game.level - 1] || STAGE_TARGETS[4];
-
+  document.getElementById("totalXP").textContent = game.totalXP.toLocaleString();
+  document.getElementById("levelDisplay").textContent = String(game.level);
+  document.getElementById("timeDisplay").textContent = String(Math.max(0, Math.ceil(game.time)));
   document.getElementById("stageXP").textContent =
-    game.stageXP.toLocaleString() + " / " +
-    target.toLocaleString();
+    `${game.stageXP.toLocaleString()} / ${target.toLocaleString()}`;
 }
 
 function renderGauge() {
-  const gauges = document.querySelectorAll(".gauge");
-
-  gauges.forEach((g, i) => {
-    g.classList.toggle("on", i < game.over);
+  const gauges = document.querySelectorAll("#overGauge .gauge");
+  gauges.forEach((g, idx) => {
+    g.classList.toggle("on", idx < game.over);
   });
 
-  let speed = "1.2s";
-
-  if (game.over === 2) speed = ".9s";
-  if (game.over === 3) speed = ".65s";
-  if (game.over >= 4) speed = ".4s";
-
-  document.documentElement.style.setProperty("--blinkSpeed", speed);
+  let blinkSpeed = "1.2s";
+  if (game.over === 2) blinkSpeed = "0.9s";
+  if (game.over === 3) blinkSpeed = "0.65s";
+  if (game.over >= 4) blinkSpeed = "0.4s";
+  document.documentElement.style.setProperty("--blinkSpeed", blinkSpeed);
 }
 
 function renderNext() {
@@ -1343,44 +2212,52 @@ function renderNext() {
 
   for (let c = 0; c < COLS; c++) {
     const box = document.createElement("div");
-    box.className = "nextLane";
+    box.className = "nextLane" + (isLaneFull(c) ? " fullLane" : "");
 
     const name = document.createElement("div");
     name.className = "laneName";
-    name.textContent = "LANE " + (c + 1);
+    name.textContent = isLaneFull(c) ? `LANE ${c + 1} (満)` : `LANE ${c + 1}`;
 
-    const pieceArea = document.createElement("div");
-    pieceArea.className = "nextPiece";
+    const slot = document.createElement("div");
+    slot.className = "nextPiece";
 
     const piece = game.nextRings[c];
     if (piece) {
-      pieceArea.appendChild(makePieceElement(piece));
+      slot.appendChild(makePieceElement(piece));
     }
 
     box.appendChild(name);
-    box.appendChild(pieceArea);
+    box.appendChild(slot);
     area.appendChild(box);
   }
+}
+
+function renderBoardHighlights() {
+  const boardEl = document.getElementById("board");
+  const activeCol = game.falling ? game.falling.col : -1;
+  boardEl.querySelectorAll(".cell").forEach(cell => {
+    const c = Number(cell.dataset.col);
+    cell.classList.toggle("laneHighlight", c === activeCol);
+  });
 }
 
 function renderBoard() {
   const boardEl = document.getElementById("board");
   boardEl.innerHTML = "";
 
+  const activeCol = game.falling ? game.falling.col : -1;
+
   for (let r = 0; r < ROWS; r++) {
     for (let c = 0; c < COLS; c++) {
       const cell = document.createElement("div");
       cell.className = "cell";
-
-      if (game.falling && game.falling.col === c) {
+      if (c === activeCol) {
         cell.classList.add("laneHighlight");
       }
-
-      cell.dataset.row = r;
-      cell.dataset.col = c;
+      cell.dataset.row = String(r);
+      cell.dataset.col = String(c);
 
       const piece = game.board[r][c];
-
       if (piece) {
         cell.appendChild(makePieceElement(piece));
       }
@@ -1401,852 +2278,116 @@ function renderFalling() {
   if (!game.falling) return;
 
   const boardEl = document.getElementById("board");
-  const cell = boardEl.querySelector(`.cell[data-row="${game.falling.row}"][data-col="${game.falling.col}"]`);
-  if (!cell) return;
-
-  const pieceEl = document.createElement("div");
-  pieceEl.id = "fallingPiece";
-  pieceEl.className = "falling";
-  pieceEl.style.left = `${cell.offsetLeft}px`;
-  pieceEl.style.top = `${cell.offsetTop}px`;
-  pieceEl.style.width = `${cell.offsetWidth}px`;
-  pieceEl.style.height = `${cell.offsetHeight}px`;
-  pieceEl.appendChild(makePieceElement(game.falling.piece));
-  boardEl.appendChild(pieceEl);
-}
-
-/* =========================================================
-   RING SPAWN / DROP
-========================================================= */
-
-function spawnRing() {
-  if (!game.active || game.busy || game.paused) return;
-  if (game.falling) return;
-
-  const lane = Math.floor(Math.random() * COLS);
-  const piece = game.nextRings[lane] || generateRing();
-
-  game.nextRings[lane] = generateRing();
-
-  game.falling = {
-    col: lane,
-    row: 0,
-    piece
-  };
-
-  setStatus("DROP RING");
-  renderAll();
-}
-
-function startDropTimer() {
-  clearInterval(game.dropTimer);
-
-  const speed = DROP_SPEEDS[game.level - 1];
-
-  game.dropTimer = setInterval(() => {
-    if (!game.active || game.busy || game.paused) return;
-    if (!game.falling) return;
-
-    dropOneStep();
-  }, speed);
-}
-
-function dropOneStep() {
-  if (!game.falling) return;
-
-  const { col, row } = game.falling;
-  const nextRow = row + 1;
-
-  if (nextRow >= ROWS || game.board[nextRow][col]) {
-    fixFallingPiece();
-    return;
-  }
-
-  game.falling.row = nextRow;
-  renderFalling();
-}
-
-function tapLane(col) {
-  if (!game.active || game.busy || game.paused) return;
-  if (!game.falling) return;
-
-  if (game.falling.col === col) {
-    instantDrop();
-    return;
-  }
-
-  const row = game.falling.row;
-
-  if (game.board[row][col]) {
-    return;
-  }
-
-  game.falling.col = col;
-  renderAll();
-}
-
-function instantDrop() {
-  if (!game.falling || game.busy) return;
-
-  const col = game.falling.col;
-  let row = game.falling.row;
-
-  while (row + 1 < ROWS && !game.board[row + 1][col]) {
-    row++;
-  }
-
-  game.falling.row = row;
-  renderFalling();
-
-  fixFallingPiece();
-}
-
-/* =========================================================
-   FIX / MATCH / CHAIN
-========================================================= */
-
-async function fixFallingPiece() {
-  if (!game.falling || game.busy) return;
-
-  game.busy = true;
-
-  const falling = game.falling;
-  const col = falling.col;
-  const row = falling.row;
-  const piece = falling.piece;
-
-  game.falling = null;
-
-  if (game.board[row][col]) {
-    // Safety: search nearest free cell below the current position.
-    let target = row - 1;
-    while (target >= 0 && game.board[target][col]) target--;
-
-    if (target < 0) {
-      game.busy = false;
-      spawnRing();
-      return;
-    }
-  }
-
-  game.board[row][col] = piece;
-
-  soundConnect();
-  renderAll();
-
-  await wait(80);
-
-  if (piece.type === "star") {
-    await resolveStar(col);
-  } else {
-    await resolveLane(col, true);
-  }
-
-  if (!game.active) return;
-
-  await checkOrbRefillAndFever();
-
-  if (!game.active) return;
-
-  if (game.level >= 5 &&
-      game.stageXP >= STAGE_TARGETS[4]) {
-    gameClear();
-    return;
-  }
-
-  game.busy = false;
-  spawnRing();
-  renderAll();
-}
-
-/* Sum pieces in a lane */
-function getLanePieces(col) {
-  const list = [];
-
-  for (let r = 0; r < ROWS; r++) {
-    if (game.board[r][col]) {
-      list.push({
-        row: r,
-        piece: game.board[r][col]
-      });
-    }
-  }
-
-  return list;
-}
-
-function getLaneSum(col) {
-  return getLanePieces(col).reduce((sum, item) => {
-    if (item.piece.type === "star") return sum;
-    return sum + item.piece.value;
-  }, 0);
-}
-
-function laneHasOrb(col) {
-  return getLanePieces(col).some(item =>
-    item.piece.type === "orb"
+  const targetCell = boardEl.querySelector(
+    `.cell[data-row="${game.falling.row}"][data-col="${game.falling.col}"]`
   );
-}
+  if (!targetCell) return;
 
-function compactLane(col) {
-  const pieces = [];
+  const wrapper = document.createElement("div");
+  wrapper.id = "fallingPiece";
+  wrapper.className = "falling";
+  wrapper.style.left = `${targetCell.offsetLeft}px`;
+  wrapper.style.top = `${targetCell.offsetTop}px`;
+  wrapper.style.width = `${targetCell.offsetWidth}px`;
+  wrapper.style.height = `${targetCell.offsetHeight}px`;
+  wrapper.appendChild(makePieceElement(game.falling.piece));
 
-  for (let r = ROWS - 1; r >= 0; r--) {
-    if (game.board[r][col]) {
-      pieces.push(game.board[r][col]);
-    }
-  }
-
-  for (let r = 0; r < ROWS; r++) {
-    game.board[r][col] = null;
-  }
-
-  let r = ROWS - 1;
-
-  for (const piece of pieces) {
-    game.board[r][col] = piece;
-    r--;
-  }
-}
-
-async function resolveLane(col, isNewRing) {
-  let chain = 0;
-  let newRing = isNewRing;
-
-  while (game.active) {
-    compactLane(col);
-
-    const pieces = getLanePieces(col);
-    const sum = getLaneSum(col);
-    const hasOrb = laneHasOrb(col);
-
-    // Sum 8: clear the entire lane.
-    if (sum === 8 && pieces.length > 0) {
-      chain++;
-
-      if (hasOrb) {
-        setStatus(chain > 1 ? "CHAIN ×" + chain : "TOTAL 8!");
-        gainXP(1000, chain);
-      } else {
-        setStatus("RING CLEAR!");
-      }
-
-      soundClear(chain - 1);
-
-      for (const item of pieces) {
-        game.board[item.row][col] = null;
-      }
-
-      renderAll();
-      await wait(380);
-
-      compactLane(col);
-      newRing = false;
-      continue;
-    }
-
-    // Over limit only for the newly fixed piece.
-    if (sum >= 9 && newRing) {
-      setStatus("OVER LIMIT", "var(--pink)");
-
-      showEffect(String(sum), "over", 1000);
-      soundOver();
-
-      // Over-limit removes the uppermost ring in the stack (smallest row index).
-      const lane = getLanePieces(col);
-      const uppermostRing = lane
-        .filter(item => item.piece.type === "ring")
-        .sort((a, b) => a.row - b.row)[0];
-      if (uppermostRing) game.board[uppermostRing.row][col] = null;
-
-      game.over++;
-      renderGauge();
-      renderAll();
-
-      await wait(750);
-
-      if (game.over >= 5) {
-        gameOver();
-        return;
-      }
-
-      newRing = false;
-      compactLane(col);
-      break;
-    }
-
-    // Automatically created sum 9+ from compaction:
-    // no new piece => don't increase the gauge.
-    if (sum >= 9 && !newRing) {
-      setStatus("CHECK YOUR STACK", "var(--yellow)");
-      break;
-    }
-
-    break;
-  }
-
-  game.combo = chain;
-}
-
-/* The currently fixed ring reference for overflow removal */
-let fallingPieceReference = null;
-
-/* =========================================================
-   FIXED RING REFERENCE WRAPPER
-========================================================= */
-
-/*
-   To identify the new ring accurately, retain the piece reference
-   before lane evaluation.
-*/
-
-const originalFixFallingPiece = fixFallingPiece;
-
-/* =========================================================
-   STAR
-========================================================= */
-
-async function resolveStar(col) {
-  const pieces = getLanePieces(col);
-  const count = pieces.length - 1; // ★ itself is excluded
-
-  soundStar();
-
-  setStatus("STAR CLEAR!", "var(--yellow)");
-  showEffect("★ STAR CLEAR ★", "clear", 1000);
-
-  const xpCount = Math.max(1, count);
-
-  for (let i = 0; i < xpCount; i++) {
-    gainXP(1000, 0);
-  }
-
-  for (const item of pieces) {
-    game.board[item.row][col] = null;
-  }
-
-  renderAll();
-  await wait(500);
+  boardEl.appendChild(wrapper);
 }
 
 /* =========================================================
-   EXPERIENCE / LEVEL
+   GESTURE / ZOOM PREVENTION & VISIBILITY
 ========================================================= */
 
-function gainXP(base, chain = 0) {
-  const multiplier = game.fever ? 4 : 1;
-  const value = base * multiplier;
+let lastTouchEndTime = 0;
 
-  game.totalXP += value;
-  game.stageXP += value;
-
-  renderHUD();
-}
-
-async function processLevelUp() {
-  if (game.level >= 5) return false;
-
-  const target = STAGE_TARGETS[game.level - 1];
-
-  if (game.stageXP < target) return false;
-
-  game.busy = true;
-
-  clearInterval(game.dropTimer);
-  game.dropTimer = null;
-
-  game.level++;
-  game.stageXP = 0;
-  game.time = START_TIME;
-
-  renderHUD();
-
-  showEffect("LEVEL " + game.level, "level", 2200);
-  setStatus("LEVEL UP!", "var(--yellow)");
-
-  soundLevelUp();
-
-  stopBGM();
-
-  await wait(2200);
-
-  if (!game.active) return true;
-
-  if (game.audioEnabled) {
-    playBGM(getBGMPath(game.level));
-  }
-
-  game.busy = false;
-
-  // A new ring is created exactly once here.
-  spawnRing();
-  startDropTimer();
-
-  renderAll();
-
-  return true;
-}
-
-/* =========================================================
-   ORB REFILL / FEVER
-========================================================= */
-
-function countOrbs() {
-  let count = 0;
-
-  for (let r = 0; r < ROWS; r++) {
-    for (let c = 0; c < COLS; c++) {
-      if (game.board[r][c] &&
-          game.board[r][c].type === "orb") {
-        count++;
-      }
+document.addEventListener(
+  "touchstart",
+  (e) => {
+    if (e.touches.length > 1) {
+      e.preventDefault();
     }
-  }
+  },
+  { passive: false, capture: true }
+);
 
-  return count;
-}
-
-function isBoardEmpty() {
-  for (let r = 0; r < ROWS; r++) {
-    for (let c = 0; c < COLS; c++) {
-      if (game.board[r][c]) return false;
+document.addEventListener(
+  "touchmove",
+  (e) => {
+    if (e.touches.length > 1) {
+      e.preventDefault();
     }
-  }
+  },
+  { passive: false, capture: true }
+);
 
-  return true;
-}
-
-async function checkOrbRefillAndFever() {
-  if (countOrbs() > 0) return;
-
-  if (isBoardEmpty()) {
-    await activateFever();
-    return;
-  }
-
-  // Only completely empty lanes receive new orbs.
-  for (let c = 0; c < COLS; c++) {
-    let laneEmpty = true;
-
-    for (let r = 0; r < ROWS; r++) {
-      if (game.board[r][c]) {
-        laneEmpty = false;
-        break;
-      }
+document.addEventListener(
+  "touchend",
+  (e) => {
+    const now = Date.now();
+    if (lastTouchEndTime > 0 && now - lastTouchEndTime <= 400) {
+      e.preventDefault();
     }
+    lastTouchEndTime = now;
+  },
+  { passive: false, capture: true }
+);
 
-    if (laneEmpty) {
-      game.board[ROWS - 1][c] = createOrb();
-    }
-  }
+document.addEventListener(
+  "dblclick",
+  (e) => {
+    e.preventDefault();
+  },
+  { passive: false, capture: true }
+);
 
-  renderAll();
-}
+document.addEventListener(
+  "gesturestart",
+  (e) => {
+    e.preventDefault();
+  },
+  { passive: false, capture: true }
+);
 
-async function activateFever() {
-  if (game.fever) return;
+document.addEventListener(
+  "gesturechange",
+  (e) => {
+    e.preventDefault();
+  },
+  { passive: false, capture: true }
+);
 
-  game.fever = true;
-  game.feverTime = FEVER_TIME;
+document.addEventListener(
+  "gestureend",
+  (e) => {
+    e.preventDefault();
+  },
+  { passive: false, capture: true }
+);
 
-  showEffect("FEVER!", "fever", 1600);
-  setStatus("FEVER ×4", "#ff78e8");
-
-  soundFever();
-
-  // Entire board is empty before FEVER orb setup.
-  await wait(1200);
-
-  for (let c = 0; c < COLS; c++) {
-    game.board[ROWS - 1][c] = createOrb();
-  }
-
-  renderAll();
-
-  clearInterval(game.feverTimer);
-
-  game.feverTimer = setInterval(() => {
-    if (!game.fever) return;
-
-    game.feverTime -= .1;
-
-    if (game.feverTime <= 0) {
-      game.fever = false;
-      game.feverTime = 0;
-      clearInterval(game.feverTimer);
-      setStatus("DROP RING");
-    }
-  }, 100);
-
-  await wait(250);
-}
-
-/* =========================================================
-   CLOCK
-========================================================= */
-
-function startClock() {
-  clearInterval(game.clockTimer);
-
-  game.clockTimer = setInterval(() => {
-    if (!game.active || game.paused || game.busy) return;
-
-    game.time--;
-
-    renderHUD();
-
-    if (game.time <= 0) {
-      gameOver();
-    }
-  }, 1000);
-}
-
-/* =========================================================
-   PAUSE / RETRY / MENU
-========================================================= */
-
-function pauseGame() {
-  if (!game.active || game.busy || game.paused) return;
-
-  game.paused = true;
-
-  clearInterval(game.dropTimer);
-  game.dropTimer = null;
-
-  stopBGM();
-
-  showOverlay(
-    "PAUSE",
-    "ゲームを中断しています。",
-    [
-      {
-        label: "▶ つづける",
-        action: resumeGame
-      },
-      {
-        label: "🔄 リトライ",
-        action: retryGame
-      },
-      {
-        label: "🏠 メニューへ戻る",
-        action: returnMenu
-      }
-    ]
-  );
-}
-
-function resumeGame() {
-  hideOverlay();
-
-  game.paused = false;
-
-  if (game.audioEnabled) playBGM();
-
-  if (game.falling) {
-    startDropTimer();
-  } else {
-    spawnRing();
-    startDropTimer();
-  }
-
-  renderAll();
-}
-
-function retryGame() {
-  hideOverlay();
-  startGame();
-}
-
-function returnMenu() {
-  game.session++;
-  game.active = false;
-  game.busy = false;
-  game.paused = false;
-
-  clearTimers();
-  stopBGM();
-
-  showScreen("titleScreen");
-}
-
-/* =========================================================
-   GAME OVER / CLEAR
-========================================================= */
-
-function gameOver() {
-  if (!game.active) return;
-
-  game.active = false;
-  game.busy = true;
-
-  clearTimers();
-  stopBGM();
-
-  setStatus("GAME OVER", "var(--pink)");
-
-  playEndBGM("assets/audio/bgm/GAMEOVER.mp3");
-
-  showOverlay(
-    "GAME OVER",
-    "TIME UP または OVER LIMIT\n\n" +
-    "LEVEL " + game.level +
-    "\nTOTAL XP " + game.totalXP.toLocaleString(),
-    [
-      {
-        label: "🔄 リトライ",
-        action: retryGame
-      },
-      {
-        label: "🏠 メニューへ戻る",
-        action: returnMenu
-      }
-    ]
-  );
-}
-
-function gameClear() {
-  game.active = false;
-  game.busy = true;
-
-  clearTimers();
-  stopBGM();
-
-  setStatus("STAR CLEAR!", "var(--yellow)");
-
-  showEffect("GAME CLEAR!", "clear", 2500);
-
-  playEndBGM("assets/audio/bgm/OvercameHardships.mp3");
-
-  showOverlay(
-    "GAME CLEAR!",
-    "LEVEL 5 CLEAR!\n\nTOTAL XP " +
-    game.totalXP.toLocaleString() +
-    "\n\nおめでとう！",
-    [
-      {
-        label: "🔄 もう一度プレイ",
-        action: retryGame
-      },
-      {
-        label: "🏠 メニューへ戻る",
-        action: returnMenu
-      }
-    ]
-  );
-}
-
-/* =========================================================
-   VISIBILITY / SAFETY
-========================================================= */
+document.addEventListener(
+  "contextmenu",
+  (e) => {
+    e.preventDefault();
+  },
+  { passive: false, capture: true }
+);
 
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden &&
-      game.active &&
-      !game.paused &&
-      !game.busy) {
+  if (document.hidden && game.active && !game.paused && !game.busy) {
     pauseGame();
   }
 });
 
 /* =========================================================
-   INITIALIZATION
+   INITIALIZE
 ========================================================= */
 
 game.board = newBoard();
 game.nextRings = Array.from({ length: COLS }, () => generateRing());
-
-renderNext();
-
-/* =========================================================
-   OVERFLOW FIX:
-   Track the piece placed by the current fixing operation.
-========================================================= */
-
-const _fixPieceOriginal = fixFallingPiece;
-
-fixFallingPiece = async function() {
-  if (!game.falling || game.busy) return;
-
-  fallingPieceReference = game.falling.piece;
-
-  await _fixPieceOriginal();
-
-  fallingPieceReference = null;
-};
-
-/* =========================================================
-   LEVEL-UP HANDLING:
-   After a clear, evaluate stage progression before spawning
-   another ring. Keep the ring spawn flow single-owner.
-========================================================= */
-
-const _gainXPOriginal = gainXP;
-
-gainXP = function(base, chain = 0) {
-  _gainXPOriginal(base, chain);
-};
-
-/* =========================================================
-   LEVEL TARGET CHECK PATCH:
-   Integrate stage-level advancement into the resolution flow.
-========================================================= */
-
-const _checkRefillOriginal = checkOrbRefillAndFever;
-
-checkOrbRefillAndFever = async function() {
-  await _checkRefillOriginal();
-
-  if (!game.active) return;
-
-  if (game.level < 5 &&
-      game.stageXP >= STAGE_TARGETS[game.level - 1]) {
-    await processLevelUp();
-  }
-
-  if (game.level >= 5 &&
-      game.stageXP >= STAGE_TARGETS[4]) {
-    gameClear();
-  }
-};
-
-/* =========================================================
-   START
-========================================================= */
-
-/* =========================================================
-   ZOOM / GESTURE BLOCK
-   画面タップ・ダブルタップ・トリプルタップ・ピンチで
-   ブラウザ側のズームや拡大を起こさない。
-   ゲーム本体の pointerdown 操作は維持する。
-========================================================= */
-
-let lastTouchEnd = 0;
-
-document.addEventListener(
-  "touchstart",
-  (event) => {
-    /*
-      2本以上の指によるピンチ開始を止める。
-      1本指の通常タップは止めない。
-    */
-    if (event.touches.length > 1) {
-      event.preventDefault();
-    }
-  },
-  {
-    passive: false,
-    capture: true
-  }
-);
-
-document.addEventListener(
-  "touchmove",
-  (event) => {
-    /*
-      ピンチズーム・2本指ジェスチャーを防止。
-    */
-    if (event.touches.length > 1) {
-      event.preventDefault();
-    }
-  },
-  {
-    passive: false,
-    capture: true
-  }
-);
-
-document.addEventListener(
-  "touchend",
-  (event) => {
-    const now = Date.now();
-    const interval = now - lastTouchEnd;
-
-    /*
-      400ms以内の連続タップをダブルタップ、
-      さらに続くタップをトリプルタップとして扱う。
-
-      ブラウザのズームだけを止める。
-      ゲームのレーン操作は pointerdown で処理しているため、
-      タップ・再タップによるレーン移動／即落下は維持される。
-    */
-    if (interval > 0 && interval <= 400) {
-      event.preventDefault();
-    }
-
-    lastTouchEnd = now;
-  },
-  {
-    passive: false,
-    capture: true
-  }
-);
-
-document.addEventListener(
-  "dblclick",
-  (event) => {
-    /*
-      iPhone Safari、TikTokなどのアプリ内ブラウザ、
-      Android Chromeのダブルクリック拡大を防止。
-    */
-    event.preventDefault();
-  },
-  {
-    passive: false,
-    capture: true
-  }
-);
-
-document.addEventListener(
-  "gesturestart",
-  (event) => {
-    event.preventDefault();
-  },
-  {
-    passive: false,
-    capture: true
-  }
-);
-
-document.addEventListener(
-  "gesturechange",
-  (event) => {
-    event.preventDefault();
-  },
-  {
-    passive: false,
-    capture: true
-  }
-);
-
-document.addEventListener(
-  "gestureend",
-  (event) => {
-    event.preventDefault();
-  },
-  {
-    passive: false,
-    capture: true
-  }
-);
-
-document.addEventListener(
-  "contextmenu",
-  (event) => {
-    /*
-      長押し時のブラウザ標準メニューも止める。
-      ゲーム画面での長押し選択・画像メニューを防止。
-    */
-    event.preventDefault();
-  },
-  {
-    passive: false,
-    capture: true
-  }
-);
-
-
+selectDifficulty("normal");
+syncAudioButtons();
 renderAll();
-
 </script>
 </body>
 </html>
