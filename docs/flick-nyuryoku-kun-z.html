@@ -12,12 +12,15 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:var(--bg);c
 body:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(120deg,transparent 46%,#27e8ff16 46.3%,transparent 46.7%),linear-gradient(300deg,transparent 55%,#ff315912 55.3%,transparent 55.7%),repeating-linear-gradient(0deg,#ffffff08 0 1px,transparent 1px 4px)}
 .screen{display:none;width:100%;min-height:100svh;padding:max(16px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom));flex-direction:column;align-items:center;justify-content:center}
 .screen.active{display:flex}
-.brand{text-align:center;line-height:.9;transform:skew(-7deg);margin-bottom:28px}
+.brand{text-align:center;line-height:.9;transform:skew(-7deg);margin-bottom:24px}
 .brand small{display:block;color:var(--cyan);font-size:clamp(17px,5vw,26px);font-weight:900;letter-spacing:.13em;text-shadow:0 0 15px var(--cyan)}
 .brand h1{margin:5px 0 0;font-size:clamp(44px,13vw,76px);font-weight:1000;letter-spacing:-.08em;background:linear-gradient(#fff 0 35%,#27e8ff 36% 58%,#2164ff 59%);color:transparent;background-clip:text;-webkit-background-clip:text;filter:drop-shadow(4px 4px #07276f) drop-shadow(0 0 14px #27e8ff)}
 .z{color:var(--red);text-shadow:4px 4px #7d0018,0 0 18px var(--red)}
-.subtitle,.note{text-align:center;color:var(--muted);line-height:1.8}.subtitle{font-size:14px;margin:0 0 25px}.note{font-size:11px;margin:16px 0 0}
-.btn{border:2px solid var(--cyan);border-radius:4px;min-width:min(88vw,340px);padding:17px 20px;color:#06121b;background:linear-gradient(135deg,#fff,#27e8ff 54%,#318cff);box-shadow:0 0 20px #27e8ff88;font:900 22px/1 inherit;letter-spacing:.12em}.btn:active{transform:scale(.97)}
+.subtitle,.note{text-align:center;color:var(--muted);line-height:1.8}.subtitle{font-size:14px;margin:0 0 20px}.note{font-size:11px;margin:16px 0 0}
+.mode-box{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(88vw,340px);margin-bottom:16px}
+.mode-btn{padding:12px 10px;border:1px solid #4e628c;border-radius:4px;background:#101522dd;color:var(--muted);font:900 13px/1.3 inherit;letter-spacing:.06em;cursor:pointer;transition:.15s}
+.mode-btn.active{border-color:var(--gold);background:linear-gradient(135deg,#2a2208,#141c30);color:var(--gold);box-shadow:0 0 16px #ffd34f44}
+.btn{border:2px solid var(--cyan);border-radius:4px;min-width:min(88vw,340px);padding:17px 20px;color:#06121b;background:linear-gradient(135deg,#fff,#27e8ff 54%,#318cff);box-shadow:0 0 20px #27e8ff88;font:900 22px/1 inherit;letter-spacing:.12em;cursor:pointer}.btn:active{transform:scale(.97)}
 #count{font-size:min(42vw,180px);font-weight:1000;font-style:italic;color:var(--cyan);text-shadow:0 0 15px var(--cyan),0 0 45px #1d65ff;animation:pulse .7s infinite alternate}@keyframes pulse{to{transform:scale(1.12) rotate(-4deg);color:#fff}}
 .hud{display:flex;width:100%;max-width:650px;justify-content:space-between;gap:10px;margin-bottom:13px;font-weight:900}.hud div{border-left:3px solid var(--cyan);padding-left:8px;font-size:11px;letter-spacing:.1em;color:var(--muted)}.hud div:last-child{border-left:0;border-right:3px solid var(--red);padding-left:0;padding-right:8px;text-align:right}.hud strong{display:block;color:#fff;font-size:clamp(18px,5vw,27px);letter-spacing:.02em}
 .gamewrap{width:100%;max-width:650px;margin:auto 0}.label{margin-bottom:8px;color:var(--cyan);font-size:11px;font-weight:900;letter-spacing:.18em}.inputlabel{margin:23px 0 8px;color:var(--gold);font-size:11px;font-weight:900;letter-spacing:.18em}
@@ -33,9 +36,13 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradi
 
 <main id="start" class="screen active">
   <div class="brand"><small>超・高速フリック試験機</small><h1>フリック入力くん<span class="z">Z</span></h1></div>
-  <p class="subtitle">スマホ標準の日本語フリック入力で挑め。<br>全10問を打ち抜き、最速の称号をつかめ。</p>
+  <p id="modeSubtitle" class="subtitle">スマホ標準の日本語フリック入力で挑め。<br>全10問を打ち抜き、最速の称号をつかめ。</p>
+  <div class="mode-box" role="group" aria-label="入力モード選択">
+    <button id="modeFlick" type="button" class="mode-btn active">フリック入力</button>
+    <button id="modeKeyboard" type="button" class="mode-btn">キーボード入力</button>
+  </div>
   <button id="startBtn" class="btn">START</button>
-  <p class="note">日本語フリックキーボードを有効にしてから開始してください。<br>ミスした文字以降は自動で消去されます。</p>
+  <p id="modeNote" class="note">日本語フリックキーボードを有効にしてから開始してください。<br>ミスした文字以降は自動で消去されます。</p>
 </main>
 
 <main id="countdown" class="screen"><div id="count">3</div></main>
@@ -48,7 +55,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradi
   <div class="gamewrap">
     <div class="label">TARGET</div>
     <div id="target"></div>
-    <div class="inputlabel">FLICK INPUT</div>
+    <div id="inputLabel" class="inputlabel">FLICK INPUT</div>
     <input id="answer" type="text" inputmode="text" lang="ja" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
     <div id="mistake"></div>
   </div>
@@ -197,7 +204,117 @@ const questions=`とりぷるえっくすみちを
 あまぬーんらがーお`.split("\n");
 
 const $=id=>document.getElementById(id);
-let selected=[],current=0,results=[],playing=false,composing=false,resetting=false,startAt=0,qStart=0,audio;
+let inputMode="flick",selected=[],current=0,results=[],playing=false,composing=false,resetting=false,startAt=0,qStart=0,audio;
+
+const ROMAJI_MAP={
+  kya:"きゃ",kyi:"きぃ",kyu:"きゅ",kye:"きぇ",kyo:"きょ",
+  gya:"ぎゃ",gyi:"ぎぃ",gyu:"ぎゅ",gye:"ぎぇ",gyo:"ぎょ",
+  sha:"しゃ",shi:"し",shu:"しゅ",she:"しぇ",sho:"しょ",
+  sya:"しゃ",syi:"しぃ",syu:"しゅ",sye:"しぇ",syo:"しょ",
+  ja:"じゃ",ji:"じ",ju:"じゅ",je:"じぇ",jo:"じょ",
+  jya:"じゃ",jyi:"じぃ",jyu:"じゅ",jye:"じぇ",jyo:"じょ",
+  zya:"じゃ",zyi:"じぃ",zyu:"じゅ",zye:"じぇ",zyo:"じょ",
+  cha:"ちゃ",chi:"ち",chu:"ちゅ",che:"ちぇ",cho:"ちょ",
+  tya:"ちゃ",tyi:"ちぃ",tyu:"ちゅ",tye:"ちぇ",tyo:"ちょ",
+  tsa:"つぁ",tsi:"つぃ",tsu:"つ",tse:"つぇ",tso:"つぉ",
+  tha:"てゃ",thi:"てぃ",thu:"てゅ",the:"てぇ",tho:"てょ",
+  dha:"でゃ",dhi:"でぃ",dhu:"でゅ",dhe:"でぇ",dho:"でょ",
+  dwa:"どぁ",dwi:"どぃ",dwu:"どぅ",dwe:"どぇ",dwo:"どぉ",
+  nya:"にゃ",nyi:"にぃ",nyu:"にゅ",nye:"にぇ",nyo:"にょ",
+  hya:"ひゃ",hyi:"ひぃ",hyu:"ひゅ",hye:"ひぇ",hyo:"ひょ",
+  bya:"びゃ",byi:"びぃ",byu:"びゅ",bye:"びぇ",byo:"びょ",
+  pya:"ぴゃ",pyi:"ぴぃ",pyu:"ぴゅ",pye:"ぴぇ",pyo:"ぴょ",
+  fa:"ふぁ",fi:"ふぃ",fu:"ふ",fe:"ふぇ",fo:"ふぉ",
+  fya:"ふゃ",fyu:"ふゅ",fyo:"ふょ",
+  mya:"みゃ",myi:"みぃ",myu:"みゅ",mye:"みぇ",myo:"みょ",
+  rya:"りゃ",ryi:"りぃ",ryu:"りゅ",rye:"りぇ",ryo:"りょ",
+  kwa:"くぁ",kwi:"くぃ",kwu:"くぅ",kwe:"くぇ",kwo:"くぉ",
+  gwa:"ぐぁ",gwi:"ぐぃ",gwu:"ぐぅ",gwe:"ぐぇ",gwo:"ぐぉ",
+  va:"ヴぁ",vi:"ヴぃ",vu:"ヴ",ve:"ヴぇ",vo:"ヴぉ",vya:"ヴゃ",vyu:"ヴゅ",vyo:"ヴょ",
+  ka:"か",ki:"き",ku:"く",ke:"け",ko:"こ",ca:"か",ci:"し",cu:"く",ce:"せ",co:"こ",
+  ga:"が",gi:"ぎ",gu:"ぐ",ge:"げ",go:"ご",
+  sa:"さ",si:"し",su:"す",se:"せ",so:"そ",
+  za:"ざ",zi:"じ",zu:"ず",ze:"ぜ",zo:"ぞ",
+  ta:"た",ti:"ち",tu:"つ",te:"て",to:"と",
+  da:"だ",di:"ぢ",du:"づ",de:"で",do:"ど",
+  na:"な",ni:"に",nu:"ぬ",ne:"ね",no:"の",
+  ha:"は",hi:"ひ",hu:"ふ",he:"へ",ho:"ほ",
+  ba:"ば",bi:"び",bu:"ぶ",be:"べ",bo:"ぼ",
+  pa:"ぱ",pi:"ぴ",pu:"ぷ",pe:"ぺ",po:"ぽ",
+  ma:"ま",mi:"み",mu:"む",me:"め",mo:"も",
+  ya:"や",yu:"ゆ",ye:"いぇ",yo:"よ",
+  ra:"ら",ri:"り",ru:"る",re:"れ",ro:"ろ",
+  wa:"わ",wi:"うぃ",we:"うぇ",wo:"を",
+  a:"あ",i:"い",u:"う",e:"え",o:"お",
+  xa:"ぁ",xi:"ぃ",xu:"ぅ",xe:"ぇ",xo:"ぉ",
+  la:"ぁ",li:"ぃ",lu:"ぅ",le:"ぇ",lo:"ぉ",
+  xtu:"っ",ltu:"っ",ltsu:"っ",xtsu:"っ",
+  xya:"ゃ",lya:"ゃ",xyu:"ゅ",lyu:"ゅ",xyo:"ょ",lyo:"ょ",
+  xwa:"ゎ",lwa:"ゎ",
+  "-":"ー",".":"。","．":"。","／":"・","/":"・"
+};
+const CONSONANTS=new Set(["k","g","s","z","j","t","d","c","n","h","b","p","f","m","y","r","w","v","x","l"]);
+
+function romajiToHiragana(raw){
+  const str=raw.toLowerCase();
+  let out="",i=0;
+  while(i<str.length){
+    const ch=str[i];
+    if(ch==="n"){
+      const next=str[i+1];
+      if(!next||(!CONSONANTS.has(next)&&next!=="a"&&next!=="i"&&next!=="u"&&next!=="e"&&next!=="o"&&next!=="y")){
+        out+="ん";
+        i+=1;
+        continue;
+      }
+      if(next==="n"&&str[i+2]&&!["a","i","u","e","o","y"].includes(str[i+2])){
+        out+="ん";
+        i+=1;
+        continue;
+      }
+    }
+    const next=str[i+1];
+    if(next&&CONSONANTS.has(ch)&&ch===next&&ch!=="n"){
+      out+="っ";
+      i+=1;
+      continue;
+    }
+    const tri=str.slice(i,i+3);
+    if(ROMAJI_MAP[tri]){
+      out+=ROMAJI_MAP[tri];
+      i+=3;
+      continue;
+    }
+    const bi=str.slice(i,i+2);
+    if(ROMAJI_MAP[bi]){
+      out+=ROMAJI_MAP[bi];
+      i+=2;
+      continue;
+    }
+    if(ROMAJI_MAP[ch]){
+      out+=ROMAJI_MAP[ch];
+      i+=1;
+      continue;
+    }
+    out+=ch;
+    i+=1;
+  }
+  return out;
+}
+
+function setMode(mode){
+  inputMode=mode;
+  const isFlick=mode==="flick";
+  $("modeFlick").classList.toggle("active",isFlick);
+  $("modeKeyboard").classList.toggle("active",!isFlick);
+  $("modeSubtitle").innerHTML=isFlick
+    ?"スマホ標準の日本語フリック入力で挑め。<br>全10問を打ち抜き、最速の称号をつかめ。"
+    :"パソコンや外部キーボードのローマ字・かな入力で挑め。<br>全10問を打ち抜き、最速の称号をつかめ。";
+  $("modeNote").innerHTML=isFlick
+    ?"日本語フリックキーボードを有効にしてから開始してください。<br>ミスした文字以降は自動で消去されます。"
+    :"半角ローマ字入力・日本語入力どちらでもプレイ可能です。<br>ミスした文字以降は自動で消去されます。";
+  $("inputLabel").textContent=isFlick?"FLICK INPUT":"KEYBOARD INPUT";
+}
 
 function show(id){["start","countdown","game","result"].forEach(x=>$(x).classList.toggle("active",x===id))}
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -258,7 +375,9 @@ function finish(){
 }
 function check(){
   if(!playing||composing||resetting)return;
-  const expected=selected[current],typed=$("answer").value;
+  const expected=selected[current];
+  const raw=$("answer").value;
+  const typed=inputMode==="keyboard"?romajiToHiragana(raw):raw;
   let n=0;while(n<typed.length&&n<expected.length&&typed[n]===expected[n])n++;
   if(n<typed.length){
     const validText=expected.slice(0,n);
@@ -284,6 +403,8 @@ async function begin(){
     i++;setTimeout(next,800);
   };next();
 }
+$("modeFlick").onclick=()=>setMode("flick");
+$("modeKeyboard").onclick=()=>setMode("keyboard");
 $("startBtn").onclick=begin;$("retryBtn").onclick=begin;
 $("answer").addEventListener("compositionstart",()=>{if(!resetting)composing=true});
 $("answer").addEventListener("compositionend",()=>{composing=false;if(!resetting)check()});
@@ -294,6 +415,7 @@ document.addEventListener("gesturechange",e=>e.preventDefault(),{passive:false})
 document.addEventListener("gestureend",e=>e.preventDefault(),{passive:false});
 document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
 document.addEventListener("dblclick",e=>e.preventDefault(),{passive:false});
+setMode("flick");
 </script>
 </body>
 </html>
