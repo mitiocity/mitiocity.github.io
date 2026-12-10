@@ -20,7 +20,10 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradi
 .mode-box{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(88vw,340px);margin-bottom:16px}
 .mode-btn{padding:12px 10px;border:1px solid #4e628c;border-radius:4px;background:#101522dd;color:var(--muted);font:900 13px/1.3 inherit;letter-spacing:.06em;cursor:pointer;transition:.15s}
 .mode-btn.active{border-color:var(--gold);background:linear-gradient(135deg,#2a2208,#141c30);color:var(--gold);box-shadow:0 0 16px #ffd34f44}
-.btn{border:2px solid var(--cyan);border-radius:4px;min-width:min(88vw,340px);padding:17px 20px;color:#06121b;background:linear-gradient(135deg,#fff,#27e8ff 54%,#318cff);box-shadow:0 0 20px #27e8ff88;font:900 22px/1 inherit;letter-spacing:.12em;cursor:pointer}.btn:active{transform:scale(.97)}
+.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border:2px solid var(--cyan);border-radius:4px;min-width:min(88vw,340px);padding:17px 20px;color:#06121b;background:linear-gradient(135deg,#fff,#27e8ff 54%,#318cff);box-shadow:0 0 20px #27e8ff88;font:900 22px/1 inherit;letter-spacing:.12em;cursor:pointer}.btn:active{transform:scale(.97)}
+.btn-sub{margin-top:12px;border-color:#4e628c;background:linear-gradient(135deg,#182238,#0c1220);color:var(--cyan);box-shadow:0 0 14px #27e8ff26;font-size:16px;padding:14px 18px}
+.result-actions{display:flex;flex-direction:column;align-items:center;gap:10px}
+.result-actions .btn-sub{margin-top:0}
 #count{font-size:min(42vw,180px);font-weight:1000;font-style:italic;color:var(--cyan);text-shadow:0 0 15px var(--cyan),0 0 45px #1d65ff;animation:pulse .7s infinite alternate}@keyframes pulse{to{transform:scale(1.12) rotate(-4deg);color:#fff}}
 .hud{display:flex;width:100%;max-width:650px;justify-content:space-between;gap:10px;margin-bottom:13px;font-weight:900}.hud div{border-left:3px solid var(--cyan);padding-left:8px;font-size:11px;letter-spacing:.1em;color:var(--muted)}.hud div:last-child{border-left:0;border-right:3px solid var(--red);padding-left:0;padding-right:8px;text-align:right}.hud strong{display:block;color:#fff;font-size:clamp(18px,5vw,27px);letter-spacing:.02em}
 .gamewrap{width:100%;max-width:650px;margin:auto 0}.label{margin-bottom:8px;color:var(--cyan);font-size:11px;font-weight:900;letter-spacing:.18em}.inputlabel{margin:23px 0 8px;color:var(--gold);font-size:11px;font-weight:900;letter-spacing:.18em}
@@ -42,6 +45,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradi
     <button id="modeKeyboard" type="button" class="mode-btn">キーボード入力</button>
   </div>
   <button id="startBtn" class="btn">START</button>
+  <a id="backGameBtn" href="https://mitiocity.com" class="btn btn-sub">GAMEへ戻る（mitiocity.com）</a>
   <p id="modeNote" class="note">日本語フリックキーボードを有効にしてから開始してください。<br>ミスした文字以降は自動で消去されます。</p>
 </main>
 
@@ -69,7 +73,10 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradi
     <div id="finalTime" class="final"></div>
     <div id="speed" class="speed"></div>
     <div id="details"></div>
-    <button id="retryBtn" class="btn">RETRY</button>
+    <div class="result-actions">
+      <button id="retryBtn" class="btn">RETRY</button>
+      <button id="menuBtn" type="button" class="btn btn-sub">MENU</button>
+    </div>
   </section>
 </main>
 
@@ -373,6 +380,15 @@ function finish(){
   $("details").innerHTML=results.map((r,i)=>`<div class="detail"><b>${String(i+1).padStart(2,"0")}</b><span>${r.text}</span><time>${time(r.ms)}</time></div>`).join("");
   sound("clear");vibrate([60,40,120]);show("result");
 }
+function backToMenu(){
+  playing=false;
+  composing=false;
+  resetting=false;
+  $("answer").blur();
+  $("answer").value="";
+  $("mistake").textContent="";
+  show("start");
+}
 function check(){
   if(!playing||composing||resetting)return;
   const expected=selected[current];
@@ -405,7 +421,7 @@ async function begin(){
 }
 $("modeFlick").onclick=()=>setMode("flick");
 $("modeKeyboard").onclick=()=>setMode("keyboard");
-$("startBtn").onclick=begin;$("retryBtn").onclick=begin;
+$("startBtn").onclick=begin;$("retryBtn").onclick=begin;$("menuBtn").onclick=backToMenu;
 $("answer").addEventListener("compositionstart",()=>{if(!resetting)composing=true});
 $("answer").addEventListener("compositionend",()=>{composing=false;if(!resetting)check()});
 $("answer").addEventListener("input",check);
