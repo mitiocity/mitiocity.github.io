@@ -784,29 +784,40 @@ button:active {
 
 .effectText.scoreGain {
   top: 46%;
-  padding: 8px 18px;
-  border-radius: 999px;
-  background: linear-gradient(135deg, #3a125ccc, #7a1760cc);
+  padding: 9px 18px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #3a125ce6, #7a1760e6);
   border: 2px solid #ffe66d;
   color: #fff370;
-  font-size: clamp(28px, 9.8vw, 48px);
+  font-size: clamp(24px, 8.2vw, 40px);
+  line-height: 1.25;
   text-shadow:
     0 0 12px #ff58c8,
     0 0 26px #ffe66d,
     0 3px 6px #000;
-  animation: scoreGainPop 1.25s cubic-bezier(0.16, 1.25, 0.35, 1) forwards;
+  animation: scoreGainPop 1.45s cubic-bezier(0.16, 1.25, 0.35, 1) forwards;
+}
+
+.effectText.scoreSub {
+  display: block;
+  margin-top: 3px;
+  font-size: clamp(13px, 4.3vw, 19px);
+  font-weight: 900;
+  color: #8cf6ff;
+  text-shadow: 0 0 10px #55eaff, 0 2px 4px #000;
 }
 
 .effectText.scoreZero {
   top: 48%;
-  padding: 6px 14px;
-  border-radius: 999px;
-  background: #201734cc;
+  padding: 7px 15px;
+  border-radius: 16px;
+  background: #201734e0;
   border: 1.5px solid #9d8bc7;
-  color: #d9cfff;
-  font-size: clamp(22px, 7.6vw, 34px);
+  color: #e4dbff;
+  font-size: clamp(19px, 6.8vw, 29px);
+  line-height: 1.25;
   text-shadow: 0 2px 5px #000;
-  animation: scoreGainPop 0.95s ease-out forwards;
+  animation: scoreGainPop 1.15s ease-out forwards;
 }
 
 /* TUTORIAL & HISTORY */
@@ -914,8 +925,8 @@ button:active {
 
 @keyframes scoreGainPop {
   0% { opacity: 0; transform: translate(-50%, -32%) scale(0.45) rotate(-4deg); }
-  22% { opacity: 1; transform: translate(-50%, -52%) scale(1.18) rotate(2deg); }
-  75% { opacity: 1; transform: translate(-50%, -62%) scale(1.04) rotate(0deg); }
+  20% { opacity: 1; transform: translate(-50%, -52%) scale(1.16) rotate(2deg); }
+  78% { opacity: 1; transform: translate(-50%, -62%) scale(1.03) rotate(0deg); }
   100% { opacity: 0; transform: translate(-50%, -84%) scale(0.92); }
 }
 
@@ -1128,6 +1139,7 @@ const FEVER_TIME = 8;
 const MAX_OVER = 5;
 const MAX_LEVEL = 5;
 const BASE_XP = 1000;
+const FEVER_BONUS_XP = 3000;
 const BGM_VOLUME = 0.5;
 const END_BGM_VOLUME = 0.7;
 const PORTAL_URL = "https://mitiocity.com/#page/games";
@@ -1227,17 +1239,18 @@ const TUTORIAL_PAGES = [
 
 オーブがなくなると完全空レーンにオーブが追加され、
 盤面が完全に空になると8秒間のFEVER発動！
-FEVER中は経験値が4倍になります。`
+FEVER中は経験値が4倍になり、特別ボーナスも加算されます。`
   }
 ];
 
 const HISTORY_TEXT =
 `ver1.4
 
+・FEVER突入時の特別ボーナスXP加算と演出表示を追加
+・獲得ポイント表示に「次のレベルまでの残り必要XP」を併記
 ・残り10秒の盤面カウントダウン表示を追加（3, 2, 1 と同様の大型演出）
 ・TIME表示の視認性をさらに強化
 ・オーブ消去や★リング消去時の加算ポイント（XP）を大型演出で表示
-・リングのみ消去時の加算なし（0 XP）表示を追加
 
 ver1.3
 
@@ -1291,6 +1304,25 @@ const game = {
 
 function getDiffConfig() {
   return DIFFICULTIES[game.difficulty] || DIFFICULTIES.normal;
+}
+
+function getCurrentStageTarget() {
+  const cfg = getDiffConfig();
+  return cfg.targets[Math.min(game.level - 1, cfg.targets.length - 1)];
+}
+
+function getNextLevelHintText() {
+  const target = getCurrentStageTarget();
+  const remaining = Math.max(0, target - game.stageXP);
+  if (game.level >= MAX_LEVEL) {
+    return remaining === 0
+      ? "MAX LV.5 達成圏内！"
+      : `MAX LV.5 到達まで あと ${remaining.toLocaleString()} XP`;
+  }
+  const nextLv = game.level + 1;
+  return remaining === 0
+    ? `LV.${nextLv} 到達！（次へ進行）`
+    : `LV.${nextLv} まで あと ${remaining.toLocaleString()} XP`;
 }
 
 function newBoard() {
@@ -1434,12 +1466,28 @@ function showEffect(text, type = "", duration = 1000) {
   }, duration);
 }
 
-function showPointsPopup(gainedXP, hits = 1) {
+function showPointsPopup(gainedXP, hits = 1, customLabel = "") {
+  const root = document.getElementById("effects");
+  const div = document.createElement("div");
+  const nextHint = getNextLevelHintText();
+
   if (gainedXP > 0) {
-    const prefix = game.fever ? "🔥 ×4 " : (hits > 1 ? `✨ ×${hits} ` : "✨ ");
-    showEffect(`${prefix}+${gainedXP.toLocaleString()} XP`, "scoreGain", 1250);
+    const prefix = customLabel
+      ? `${customLabel} `
+      : (game.fever ? "🔥 ×4 " : (hits > 1 ? `✨ ×${hits} ` : "✨ "));
+    div.className = "effectText scoreGain";
+    div.innerHTML =
+      `${prefix}+${gainedXP.toLocaleString()} XP` +
+      `<span class="effectText scoreSub">${nextHint}</span>`;
+    root.appendChild(div);
+    setTimeout(() => div.remove(), 1450);
   } else {
-    showEffect("RING CLEAR  +0 XP", "scoreZero", 950);
+    div.className = "effectText scoreZero";
+    div.innerHTML =
+      `RING CLEAR  +0 XP` +
+      `<span class="effectText scoreSub">${nextHint}</span>`;
+    root.appendChild(div);
+    setTimeout(() => div.remove(), 1150);
   }
 }
 
@@ -2226,13 +2274,17 @@ function compactLane(col) {
   }
 }
 
-function awardEightXP(chainIndex) {
-  const mult = game.fever ? 4 : 1;
-  const gained = BASE_XP * mult;
+function awardXP(amount) {
+  const gained = Math.max(0, Math.floor(amount));
   game.totalXP += gained;
   game.stageXP += gained;
   renderHUD();
   return gained;
+}
+
+function awardEightXP() {
+  const mult = game.fever ? 4 : 1;
+  return awardXP(BASE_XP * mult);
 }
 
 async function lockFallingPiece() {
@@ -2308,7 +2360,7 @@ async function resolveStarLane(col, starId, sessionId) {
 
   let totalGained = 0;
   for (let i = 0; i < xpCount; i++) {
-    totalGained += awardEightXP(0);
+    totalGained += awardEightXP();
   }
   showPointsPopup(totalGained, xpCount);
 
@@ -2336,7 +2388,7 @@ async function resolveNormalLane(col, newlyPlacedId, sessionId) {
       chainCount++;
       if (hasOrb) {
         setStatus(chainCount > 1 ? `CHAIN ×${chainCount}` : "TOTAL 8!");
-        const gained = awardEightXP(chainCount - 1);
+        const gained = awardEightXP();
         showPointsPopup(gained, 1);
       } else {
         setStatus("RING CLEAR!");
@@ -2442,11 +2494,17 @@ async function triggerFever(sessionId) {
   game.fever = true;
   game.feverTime = FEVER_TIME;
 
+  const bonusXP = awardXP(FEVER_BONUS_XP * 4);
   setStatus("FEVER ×4", "#ff78e8");
   showEffect("FEVER!", "fever", 1550);
   soundFever();
 
-  await wait(1100);
+  await wait(850);
+  if (sessionId !== game.session || !game.active) return;
+
+  showPointsPopup(bonusXP, 1, "🌟 FEVER BONUS");
+
+  await wait(550);
   if (sessionId !== game.session || !game.active) return;
 
   for (let c = 0; c < COLS; c++) {
@@ -2473,8 +2531,7 @@ async function triggerFever(sessionId) {
 }
 
 async function checkStageProgression(sessionId) {
-  const cfg = getDiffConfig();
-  const target = cfg.targets[game.level - 1];
+  const target = getCurrentStageTarget();
 
   if (game.stageXP < target) return;
 
@@ -2531,8 +2588,7 @@ function renderAll() {
 }
 
 function renderHUD() {
-  const cfg = getDiffConfig();
-  const target = cfg.targets[Math.min(game.level - 1, cfg.targets.length - 1)];
+  const target = getCurrentStageTarget();
   const sec = Math.max(0, Math.ceil(game.time));
   const isUrgent = game.active && sec <= HURRY_THRESHOLD;
   const isCritical = game.active && sec <= CRITICAL_THRESHOLD;
