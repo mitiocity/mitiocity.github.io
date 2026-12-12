@@ -1,18 +1,18 @@
 /* ==================================================
-   GAMEページ：とーたるえいと❣️
+   GAMEページ：とーたるえいと❣️（コンパクト版）
 ================================================== */
 
 .mitiocity-games-intro {
-  margin: 0 0 24px;
+  margin: 0 0 12px;
   color: var(--text-muted, #aeb9d5);
-  font-size: 0.95rem;
-  line-height: 1.9;
+  font-size: 0.85rem;
+  line-height: 1.5;
 }
 
 .mitiocity-games-grid {
   display: grid;
-  gap: 18px;
-  margin: 28px 0 12px;
+  gap: 10px;
+  margin: 12px 0 8px;
 }
 
 .mitiocity-game-card {
@@ -20,7 +20,7 @@
   display: block;
   overflow: hidden;
   padding: 1px;
-  border-radius: 22px;
+  border-radius: 16px;
   background:
     linear-gradient(
       135deg,
@@ -31,18 +31,18 @@
   color: inherit;
   text-decoration: none;
   box-shadow:
-    0 14px 35px rgba(0, 0, 0, 0.27),
-    0 0 26px rgba(93, 228, 255, 0.12);
+    0 8px 20px rgba(0, 0, 0, 0.25),
+    0 0 16px rgba(93, 228, 255, 0.1);
   transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease;
+    transform 0.18s ease,
+    box-shadow 0.18s ease;
 }
 
 .mitiocity-game-card:hover {
-  transform: translateY(-4px);
+  transform: translateY(-2px);
   box-shadow:
-    0 19px 42px rgba(0, 0, 0, 0.35),
-    0 0 34px rgba(93, 228, 255, 0.28);
+    0 12px 26px rgba(0, 0, 0, 0.34),
+    0 0 24px rgba(93, 228, 255, 0.24);
 }
 
 .mitiocity-game-card:active {
@@ -51,10 +51,10 @@
 
 .mitiocity-game-card__inner {
   position: relative;
-  min-height: 258px;
+  min-height: 112px;
   overflow: hidden;
-  padding: 25px;
-  border-radius: 21px;
+  padding: 12px 14px;
+  border-radius: 15px;
   background:
     radial-gradient(
       circle at 87% 20%,
@@ -79,7 +79,7 @@
   z-index: 0;
   content: "";
   inset: -55%;
-  opacity: 0.38;
+  opacity: 0.32;
   background:
     repeating-conic-gradient(
       from 0deg,
@@ -116,37 +116,36 @@
 .mitiocity-game-card__content {
   position: relative;
   z-index: 4;
-  max-width: 66%;
+  max-width: 72%;
 }
 
 .mitiocity-game-card__eyebrow {
   display: inline-block;
-  margin: 0 0 10px;
-  padding: 5px 8px;
+  margin: 0 0 4px;
+  padding: 2px 6px;
   border: 1px solid rgba(112, 234, 255, 0.48);
-  border-radius: 5px;
+  border-radius: 4px;
   background: rgba(4, 16, 37, 0.82);
   color: #75e7ff;
   font-family: Orbitron, "Noto Sans JP", sans-serif;
-  font-size: 0.64rem;
+  font-size: 0.56rem;
   font-weight: 800;
-  letter-spacing: 0.1em;
-  line-height: 1.35;
-  box-shadow: 0 0 13px rgba(93, 228, 255, 0.17);
+  letter-spacing: 0.08em;
+  line-height: 1.25;
+  box-shadow: 0 0 10px rgba(93, 228, 255, 0.15);
 }
 
 /*
   とーたるえいと❣️ 専用ステッカー
-  背景と同化しない白ベースの大きなラベル。
 */
 .mitiocity-game-card__title {
   position: relative;
   z-index: 5;
   display: inline-block;
   margin: 0;
-  padding: 8px 12px 9px;
-  border: 2px solid #5de4ff;
-  border-radius: 10px 14px 11px 15px;
+  padding: 4px 8px 5px;
+  border: 1.5px solid #5de4ff;
+  border-radius: 8px 10px 8px 11px;
   background:
     linear-gradient(
       135deg,
@@ -156,67 +155,68 @@
     );
   color: #142144;
   font-family: "Mochiy Pop One", "Noto Sans JP", sans-serif;
-  font-size: clamp(1.15rem, 5.5vw, 1.75rem);
+  font-size: clamp(0.95rem, 3.8vw, 1.2rem);
   font-weight: 900;
-  letter-spacing: -0.06em;
-  line-height: 1.25;
+  letter-spacing: -0.04em;
+  line-height: 1.2;
   text-shadow: none;
-  transform: rotate(-2deg);
+  transform: rotate(-1.5deg);
   box-shadow:
-    3px 4px 0 #705ee7,
-    6px 8px 0 rgba(5, 10, 28, 0.46),
-    0 0 20px rgba(93, 228, 255, 0.5);
+    2px 3px 0 #705ee7,
+    4px 5px 0 rgba(5, 10, 28, 0.45),
+    0 0 14px rgba(93, 228, 255, 0.4);
 }
 
 /* ステッカーの左上に小さい飾り */
 .mitiocity-game-card__title::before {
   position: absolute;
-  top: -7px;
-  left: -7px;
-  width: 12px;
-  height: 12px;
-  border: 2px solid #142144;
+  top: -5px;
+  left: -5px;
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid #142144;
   border-radius: 50%;
   background: #ffe075;
   box-shadow:
-    23px 1px 0 -2px #65ff9a,
-    45px -3px 0 -2px #ff7194;
+    16px 1px 0 -1.5px #65ff9a,
+    31px -2px 0 -1.5px #ff7194;
   content: "";
 }
 
 .mitiocity-game-card__description {
-  margin: 17px 0 19px;
+  margin: 6px 0 8px;
   color: #edf5ff;
-  font-size: 0.82rem;
-  font-weight: 900;
-  line-height: 1.75;
+  font-size: 0.74rem;
+  font-weight: 800;
+  line-height: 1.4;
   text-shadow:
-    0 2px 4px rgba(0, 0, 0, 0.94),
-    0 0 12px rgba(9, 19, 42, 0.9);
+    0 1px 3px rgba(0, 0, 0, 0.94),
+    0 0 8px rgba(9, 19, 42, 0.9);
 }
 
 .mitiocity-game-card__start {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  padding: 10px 13px;
+  gap: 6px;
+  padding: 5px 9px;
   border: 1px solid rgba(148, 235, 255, 0.78);
-  border-radius: 10px;
-  background: rgba(18, 77, 149, 0.76);
+  border-radius: 7px;
+  background: rgba(18, 77, 149, 0.8);
   color: #ffffff;
   font-family: Orbitron, "Noto Sans JP", sans-serif;
-  font-size: 0.67rem;
+  font-size: 0.62rem;
   font-weight: 800;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
+  line-height: 1.2;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.2),
-    0 0 14px rgba(93, 228, 255, 0.2);
+    0 0 10px rgba(93, 228, 255, 0.18);
 }
 
 .mitiocity-game-card__start::after {
   content: "→";
   color: #75e7ff;
-  font-size: 1rem;
+  font-size: 0.8rem;
   line-height: 1;
 }
 
@@ -228,16 +228,16 @@
   position: absolute;
   z-index: 3;
   top: 50%;
-  right: 5%;
-  width: 39%;
-  aspect-ratio: 1;
+  right: 4%;
+  width: 76px;
+  height: 76px;
   pointer-events: none;
   transform: translateY(-50%);
 }
 
 .mitiocity-game-card__halo {
   position: absolute;
-  inset: -25%;
+  inset: -14%;
   border: 1px solid rgba(93, 228, 255, 0.34);
   border-radius: 50%;
   background:
@@ -249,20 +249,20 @@
       transparent 20deg 36deg
     );
   box-shadow:
-    0 0 26px rgba(93, 228, 255, 0.26),
-    inset 0 0 21px rgba(93, 228, 255, 0.18);
+    0 0 16px rgba(93, 228, 255, 0.24),
+    inset 0 0 12px rgba(93, 228, 255, 0.16);
   animation: total-eight-card-spin 12s linear infinite;
 }
 
 .mitiocity-game-card__orb {
   position: absolute;
-  top: 36%;
-  left: 15%;
+  top: 34%;
+  left: 12%;
   display: grid;
-  width: 37%;
+  width: 38%;
   aspect-ratio: 1;
   place-items: center;
-  border: 2px solid rgba(239, 250, 255, 0.9);
+  border: 1.5px solid rgba(239, 250, 255, 0.9);
   border-radius: 50%;
   background:
     radial-gradient(
@@ -278,22 +278,22 @@
     );
   color: #ffffff;
   font-family: Orbitron, sans-serif;
-  font-size: clamp(1rem, 5vw, 1.55rem);
+  font-size: 0.72rem;
   font-style: normal;
   font-weight: 800;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
   box-shadow:
-    inset -7px -9px 13px rgba(0, 0, 0, 0.48),
-    0 0 18px rgba(86, 191, 255, 0.72);
+    inset -4px -5px 8px rgba(0, 0, 0, 0.48),
+    0 0 12px rgba(86, 191, 255, 0.68);
 }
 
 .mitiocity-game-card__ring {
   position: absolute;
   display: grid;
-  width: 29%;
+  width: 30%;
   aspect-ratio: 1;
   place-items: center;
-  border: 4px solid rgba(248, 252, 255, 0.95);
+  border: 2.5px solid rgba(248, 252, 255, 0.95);
   border-radius: 50%;
   background:
     radial-gradient(
@@ -304,40 +304,40 @@
     );
   color: #ffffff;
   font-family: Orbitron, sans-serif;
-  font-size: clamp(0.8rem, 4vw, 1.2rem);
+  font-size: 0.58rem;
   font-style: normal;
   font-weight: 800;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.94);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.94);
   box-shadow:
-    0 0 10px rgba(255, 255, 255, 0.42),
-    inset 0 0 7px rgba(255, 255, 255, 0.18);
+    0 0 7px rgba(255, 255, 255, 0.42),
+    inset 0 0 5px rgba(255, 255, 255, 0.18);
 }
 
 .mitiocity-game-card__ring--one {
-  top: 13%;
-  right: 7%;
+  top: 10%;
+  right: 6%;
   animation: total-eight-card-float 2.8s ease-in-out infinite alternate;
 }
 
 .mitiocity-game-card__ring--two {
   right: 0;
-  bottom: 14%;
+  bottom: 10%;
   border-color: #ffe075;
   color: #ffe075;
   box-shadow:
-    0 0 12px #ffe075,
-    0 0 24px rgba(255, 224, 117, 0.4);
+    0 0 8px #ffe075,
+    0 0 14px rgba(255, 224, 117, 0.35);
   animation: total-eight-card-float 3.5s ease-in-out infinite alternate-reverse;
 }
 
 .mitiocity-game-card__ring--three {
-  bottom: 1%;
-  left: 28%;
+  bottom: 0;
+  left: 26%;
   border-color: #65ff9a;
   color: #65ff9a;
   box-shadow:
-    0 0 12px #65ff9a,
-    0 0 24px rgba(101, 255, 154, 0.4);
+    0 0 8px #65ff9a,
+    0 0 14px rgba(101, 255, 154, 0.35);
   animation: total-eight-card-float 3.1s ease-in-out infinite alternate;
 }
 
@@ -369,35 +369,36 @@
 
 @keyframes total-eight-card-float {
   from {
-    transform: translateY(-6px);
+    transform: translateY(-3px);
   }
 
   to {
-    transform: translateY(7px);
+    transform: translateY(3px);
   }
 }
 
 @media (max-width: 420px) {
   .mitiocity-game-card__inner {
-    min-height: 238px;
-    padding: 21px;
+    min-height: 104px;
+    padding: 10px 12px;
   }
 
   .mitiocity-game-card__content {
-    max-width: 69%;
+    max-width: 74%;
   }
 
   .mitiocity-game-card__visual {
-    right: 1%;
-    width: 41%;
+    right: 2%;
+    width: 66px;
+    height: 66px;
   }
 
   .mitiocity-game-card__description {
-    font-size: 0.76rem;
+    font-size: 0.7rem;
   }
 
   .mitiocity-game-card__title {
-    padding: 7px 9px 8px;
-    font-size: 1.1rem;
+    padding: 3px 7px 4px;
+    font-size: 0.92rem;
   }
 }
