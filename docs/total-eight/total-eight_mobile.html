@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#100b22">
-<title>とーたるえいと❣️ ver1.3</title>
+<title>とーたるえいと❣️ ver1.4</title>
 
 <style>
 :root {
@@ -74,6 +74,27 @@ button:active {
   background:
     radial-gradient(ellipse at 50% 0%, #422462 0%, transparent 55%),
     linear-gradient(180deg, #160e2b, #090714);
+}
+
+#urgentVignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 20;
+  opacity: 0;
+  box-shadow: inset 0 0 42px #ff2e6388, inset 0 0 90px #ff58c838;
+  transition: opacity 0.25s ease;
+}
+
+#urgentVignette.active {
+  opacity: 1;
+  animation: vignettePulse 0.65s ease-in-out infinite alternate;
+}
+
+#urgentVignette.critical {
+  opacity: 1;
+  box-shadow: inset 0 0 58px #ff1e56cc, inset 0 0 120px #ffe66d55;
+  animation: vignetteCriticalPulse 0.35s ease-in-out infinite alternate;
 }
 
 .screen {
@@ -237,9 +258,10 @@ button:active {
 
 .hud {
   display: grid;
-  grid-template-columns: 1fr 0.75fr 0.9fr 1.35fr 0.85fr;
+  grid-template-columns: 0.88fr 0.65fr 1.42fr 1.2fr 0.85fr;
   gap: 4px;
   flex-shrink: 0;
+  align-items: stretch;
 }
 
 .hudItem {
@@ -249,6 +271,9 @@ button:active {
   border-radius: 9px;
   background: #271a40;
   border: 1px solid #493361;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 .hudLabel {
@@ -262,6 +287,71 @@ button:active {
   font-weight: 900;
   line-height: 1.3;
   white-space: nowrap;
+}
+
+/* TIME 目立たせ強化 */
+.timeHudItem {
+  background: linear-gradient(180deg, #243b68, #161f3b);
+  border: 2px solid #55eaff;
+  box-shadow: 0 0 14px #55eaff4c, inset 0 0 10px #55eaff2e;
+  transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+
+.timeHudItem .hudLabel {
+  font-size: 10px;
+  font-weight: 1000;
+  color: #9bf6ff;
+  letter-spacing: 0.9px;
+}
+
+#timeDisplay {
+  font-size: clamp(19px, 5.6vw, 26px);
+  font-weight: 1000;
+  color: #ffffff;
+  text-shadow: 0 0 10px #55eaff, 0 2px 4px #000;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.12;
+  letter-spacing: 0.5px;
+}
+
+/* 残り30秒以下：盛大に目立つ演出 */
+.timeHudItem.timeUrgent {
+  background: linear-gradient(180deg, #74102f, #2c0614);
+  border: 2px solid #ff3b6b;
+  box-shadow: 0 0 18px #ff2e63cc, 0 0 34px #ff58c877, inset 0 0 14px #ff3b6b77;
+  animation: timeBoxUrgent 0.5s ease-in-out infinite alternate;
+  z-index: 6;
+}
+
+.timeHudItem.timeUrgent .hudLabel {
+  color: #ffe66d;
+  text-shadow: 0 0 8px #ff3b6b;
+}
+
+.timeHudItem.timeUrgent #timeDisplay {
+  color: #fff47a;
+  font-size: clamp(20px, 6vw, 28px);
+  text-shadow:
+    0 0 10px #ff2e63,
+    0 0 24px #ff58c8,
+    0 2px 4px #000;
+  animation: timeNumUrgent 0.5s ease-in-out infinite alternate;
+}
+
+/* 残り10秒以下：超緊迫 */
+.timeHudItem.timeCritical {
+  background: linear-gradient(180deg, #9c0d38, #380412);
+  border: 2.5px solid #ffe66d;
+  box-shadow: 0 0 24px #ff1e56ee, 0 0 42px #ffe66d88, inset 0 0 18px #ff3b6b99;
+  animation: timeBoxCritical 0.28s ease-in-out infinite alternate;
+}
+
+.timeHudItem.timeCritical #timeDisplay {
+  color: #ffffff;
+  text-shadow:
+    0 0 12px #ffe66d,
+    0 0 26px #ff1e56,
+    0 2px 4px #000;
 }
 
 #stageXP {
@@ -338,6 +428,20 @@ button:active {
   align-items: center;
 }
 
+#status.statusUrgent {
+  color: #ff5582 !important;
+  font-size: 13px;
+  letter-spacing: 1px;
+  text-shadow: 0 0 10px #ff2e63, 0 0 18px #ffe66d88;
+  animation: statusFlash 0.55s ease-in-out infinite alternate;
+}
+
+#status.statusCritical {
+  color: #ffe66d !important;
+  text-shadow: 0 0 12px #ff1e56, 0 0 22px #ffe66dcc;
+  animation: statusFlash 0.3s ease-in-out infinite alternate;
+}
+
 .nextArea {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -391,6 +495,23 @@ button:active {
   box-shadow:
     inset 0 0 20px #5d2e8a30,
     0 0 15px #7c3dbe22;
+  transition: border-color 0.25s, box-shadow 0.25s;
+}
+
+.boardWrap.boardUrgent {
+  border-color: #ff3b6b;
+  box-shadow:
+    inset 0 0 28px #ff2e6355,
+    0 0 24px #ff2e6388;
+  animation: boardUrgentPulse 0.65s ease-in-out infinite alternate;
+}
+
+.boardWrap.boardCritical {
+  border-color: #ffe66d;
+  box-shadow:
+    inset 0 0 36px #ff1e5677,
+    0 0 30px #ffe66d88;
+  animation: boardCriticalPulse 0.35s ease-in-out infinite alternate;
 }
 
 .board {
@@ -593,7 +714,7 @@ button:active {
 .effectText {
   position: absolute;
   left: 50%;
-  top: 48%;
+  top: 52%;
   transform: translate(-50%, -50%);
   font-weight: 1000;
   text-align: center;
@@ -634,10 +755,58 @@ button:active {
   font-size: clamp(65px, 22vw, 115px);
 }
 
+.effectText.finalCount {
+  color: #fff36b;
+  font-size: clamp(72px, 25vw, 128px);
+  text-shadow:
+    0 0 14px #ff2e63,
+    0 0 36px #ffe66d,
+    0 5px 8px #000;
+  animation: finalCountPop 0.85s cubic-bezier(0.18, 1.2, 0.4, 1) forwards;
+}
+
 .effectText.ready {
   color: #ffe66d;
   font-size: clamp(34px, 12vw, 66px);
   animation: readyAnim 0.95s ease forwards;
+}
+
+.effectText.hurry {
+  top: 24%;
+  padding: 6px 14px;
+  border-radius: 14px;
+  background: linear-gradient(90deg, #5c0922cc, #99103acc, #5c0922cc);
+  border: 2px solid #ffe66d;
+  color: #fff57a;
+  font-size: clamp(26px, 9.2vw, 46px);
+  animation: hurryBannerAnim 1.55s ease-out forwards;
+}
+
+.effectText.scoreGain {
+  top: 46%;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #3a125ccc, #7a1760cc);
+  border: 2px solid #ffe66d;
+  color: #fff370;
+  font-size: clamp(28px, 9.8vw, 48px);
+  text-shadow:
+    0 0 12px #ff58c8,
+    0 0 26px #ffe66d,
+    0 3px 6px #000;
+  animation: scoreGainPop 1.25s cubic-bezier(0.16, 1.25, 0.35, 1) forwards;
+}
+
+.effectText.scoreZero {
+  top: 48%;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #201734cc;
+  border: 1.5px solid #9d8bc7;
+  color: #d9cfff;
+  font-size: clamp(22px, 7.6vw, 34px);
+  text-shadow: 0 2px 5px #000;
+  animation: scoreGainPop 0.95s ease-out forwards;
 }
 
 /* TUTORIAL & HISTORY */
@@ -696,6 +865,67 @@ button:active {
   50% { opacity: 0.45; }
 }
 
+@keyframes timeBoxUrgent {
+  0% { transform: scale(1); filter: brightness(1); }
+  100% { transform: scale(1.1); filter: brightness(1.3); }
+}
+
+@keyframes timeBoxCritical {
+  0% { transform: scale(1.04) rotate(-2deg); filter: brightness(1.15); }
+  100% { transform: scale(1.16) rotate(2deg); filter: brightness(1.45); }
+}
+
+@keyframes timeNumUrgent {
+  0% { transform: scale(1) rotate(-1.5deg); }
+  100% { transform: scale(1.15) rotate(1.5deg); }
+}
+
+@keyframes statusFlash {
+  0% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(1.07); opacity: 0.85; }
+}
+
+@keyframes boardUrgentPulse {
+  0% { box-shadow: inset 0 0 18px #ff2e6338, 0 0 14px #ff2e6366; }
+  100% { box-shadow: inset 0 0 34px #ff2e6377, 0 0 28px #ff58c8aa; }
+}
+
+@keyframes boardCriticalPulse {
+  0% { box-shadow: inset 0 0 26px #ff1e5666, 0 0 20px #ffe66d66; }
+  100% { box-shadow: inset 0 0 44px #ff1e56aa, 0 0 36px #ffe66dbb; }
+}
+
+@keyframes vignettePulse {
+  0% { opacity: 0.65; }
+  100% { opacity: 1; }
+}
+
+@keyframes vignetteCriticalPulse {
+  0% { opacity: 0.8; }
+  100% { opacity: 1; }
+}
+
+@keyframes hurryBannerAnim {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.35) rotate(-6deg); }
+  20% { opacity: 1; transform: translate(-50%, -50%) scale(1.22) rotate(3deg); }
+  75% { opacity: 1; transform: translate(-50%, -50%) scale(1.06) rotate(0deg); }
+  100% { opacity: 0; transform: translate(-50%, -68%) scale(0.95); }
+}
+
+@keyframes scoreGainPop {
+  0% { opacity: 0; transform: translate(-50%, -32%) scale(0.45) rotate(-4deg); }
+  22% { opacity: 1; transform: translate(-50%, -52%) scale(1.18) rotate(2deg); }
+  75% { opacity: 1; transform: translate(-50%, -62%) scale(1.04) rotate(0deg); }
+  100% { opacity: 0; transform: translate(-50%, -84%) scale(0.92); }
+}
+
+@keyframes finalCountPop {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.25); }
+  25% { opacity: 1; transform: translate(-50%, -50%) scale(1.25); }
+  80% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -58%) scale(0.85); }
+}
+
 @keyframes effectPop {
   0% { opacity: 0; transform: translate(-50%, -50%) scale(0.4); }
   20% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
@@ -732,6 +962,8 @@ button:active {
 
 @media (max-height: 690px) {
   .hudItem { padding: 3px 1px; }
+  #timeDisplay { font-size: clamp(18px, 5.2vw, 24px); }
+  .timeHudItem.timeUrgent #timeDisplay { font-size: clamp(19px, 5.6vw, 26px); }
   #status { height: 19px; font-size: 11px; }
   .nextPiece { height: 22px; }
   .nextPiece .piece { width: 19px; height: 19px; font-size: 11px; }
@@ -753,6 +985,7 @@ button:active {
 
 <body>
 <div id="app">
+  <div id="urgentVignette" aria-hidden="true"></div>
 
   <!-- TITLE -->
   <section id="titleScreen" class="screen active">
@@ -760,7 +993,7 @@ button:active {
 
     <div class="logoBox">
       <div class="logo">とーたるえいと❣️</div>
-      <div class="version">ver1.3</div>
+      <div class="version">ver1.4</div>
     </div>
 
     <div class="catch">落として、つないで、合計8。</div>
@@ -798,9 +1031,9 @@ button:active {
         <div class="hudValue" id="levelDisplay">1</div>
       </div>
 
-      <div class="hudItem">
-        <div class="hudLabel">TIME</div>
-        <div class="hudValue" id="timeDisplay">300</div>
+      <div class="hudItem timeHudItem" id="timeHudItem">
+        <div class="hudLabel">⏱ TIME</div>
+        <div class="hudValue" id="timeDisplay">05:00</div>
       </div>
 
       <div class="hudItem">
@@ -827,7 +1060,7 @@ button:active {
 
     <div class="nextArea" id="nextArea"></div>
 
-    <div class="boardWrap">
+    <div class="boardWrap" id="boardWrap">
       <div class="board" id="board"></div>
     </div>
 
@@ -858,7 +1091,7 @@ button:active {
   <!-- HISTORY -->
   <section id="historyScreen" class="screen">
     <div class="pageCard">
-      <div class="pageTitle">改修履歴 ver1.3</div>
+      <div class="pageTitle">改修履歴 ver1.4</div>
       <div class="pageBody" id="historyBody"></div>
       <div class="pageFooter">
         <button type="button" onclick="showScreen('titleScreen')">メニューへ戻る</button>
@@ -882,13 +1115,15 @@ button:active {
 "use strict";
 
 /* =========================================================
-   とーたるえいと❣️ ver1.3
+   とーたるえいと❣️ ver1.4
    Single-file mobile 4-lane drop puzzle
 ========================================================= */
 
 const COLS = 4;
 const ROWS = 8;
 const START_TIME = 300;
+const HURRY_THRESHOLD = 30;
+const CRITICAL_THRESHOLD = 10;
 const FEVER_TIME = 8;
 const MAX_OVER = 5;
 const MAX_LEVEL = 5;
@@ -997,7 +1232,14 @@ FEVER中は経験値が4倍になります。`
 ];
 
 const HISTORY_TEXT =
-`ver1.3
+`ver1.4
+
+・残り10秒の盤面カウントダウン表示を追加（3, 2, 1 と同様の大型演出）
+・TIME表示の視認性をさらに強化
+・オーブ消去や★リング消去時の加算ポイント（XP）を大型演出で表示
+・リングのみ消去時の加算なし（0 XP）表示を追加
+
+ver1.3
 
 ・縦持ちのスマホで遊びやすい4レーン落下パズルに変更
 ・リングを上から落とす操作へ変更
@@ -1026,6 +1268,8 @@ const game = {
   totalXP: 0,
   stageXP: 0,
   time: START_TIME,
+  hurryAnnounced: false,
+  criticalAnnounced: false,
   over: 0,
   fever: false,
   feverTime: 0,
@@ -1053,6 +1297,13 @@ function newBoard() {
   return Array.from({ length: ROWS }, () =>
     Array.from({ length: COLS }, () => null)
   );
+}
+
+function formatTimeDisplay(sec) {
+  const safeSec = Math.max(0, Math.ceil(sec));
+  const mins = Math.floor(safeSec / 60);
+  const rem = safeSec % 60;
+  return `${String(mins).padStart(2, "0")}:${String(rem).padStart(2, "0")}`;
 }
 
 /* =========================================================
@@ -1152,8 +1403,23 @@ function hideOverlay() {
 
 function setStatus(text, color = "var(--cyan)") {
   const status = document.getElementById("status");
-  status.textContent = text;
-  status.style.color = color;
+  const sec = Math.max(0, Math.ceil(game.time));
+  const isUrgent = game.active && sec <= HURRY_THRESHOLD;
+  const isCritical = game.active && sec <= CRITICAL_THRESHOLD;
+
+  status.classList.toggle("statusUrgent", isUrgent && !isCritical);
+  status.classList.toggle("statusCritical", isCritical);
+
+  if (isCritical) {
+    status.textContent = `🔥 LAST ${sec}s! ${text}`;
+    status.style.color = "#ffe66d";
+  } else if (isUrgent) {
+    status.textContent = `⚠ 残り${sec}秒! ${text}`;
+    status.style.color = "#ff5582";
+  } else {
+    status.textContent = text;
+    status.style.color = color;
+  }
 }
 
 function showEffect(text, type = "", duration = 1000) {
@@ -1166,6 +1432,15 @@ function showEffect(text, type = "", duration = 1000) {
   setTimeout(() => {
     div.remove();
   }, duration);
+}
+
+function showPointsPopup(gainedXP, hits = 1) {
+  if (gainedXP > 0) {
+    const prefix = game.fever ? "🔥 ×4 " : (hits > 1 ? `✨ ×${hits} ` : "✨ ");
+    showEffect(`${prefix}+${gainedXP.toLocaleString()} XP`, "scoreGain", 1250);
+  } else {
+    showEffect("RING CLEAR  +0 XP", "scoreZero", 950);
+  }
 }
 
 /* =========================================================
@@ -1424,6 +1699,26 @@ function soundFever() {
   });
 }
 
+function soundHurryStart() {
+  [587.33, 880, 587.33, 1174.66].forEach((f, i) => {
+    tone(f, 0.11, "square", 0.11, i * 0.085);
+  });
+}
+
+function soundFinalCountdownStep(remainingSec) {
+  if (remainingSec <= 0) return;
+  if (remainingSec <= 3) {
+    tone(440 + (3 - remainingSec) * 110, 0.13, "sine", 0.15, 0);
+  } else {
+    tone(520 + (10 - remainingSec) * 35, 0.09, "sine", 0.11, 0);
+  }
+}
+
+function soundHurryTick(remainingSec) {
+  if (remainingSec <= 0 || remainingSec <= CRITICAL_THRESHOLD) return;
+  tone(880, 0.055, "triangle", 0.085, 0);
+}
+
 function getBGMPath(level) {
   if (level <= 3) {
     return `assets/audio/bgm/LEVEL-${level}.mp3`;
@@ -1517,6 +1812,8 @@ async function startGame() {
   game.totalXP = 0;
   game.stageXP = 0;
   game.time = START_TIME;
+  game.hurryAnnounced = false;
+  game.criticalAnnounced = false;
   game.over = 0;
   game.fever = false;
   game.feverTime = 0;
@@ -1575,11 +1872,52 @@ function wait(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
 }
 
+function checkHurryState() {
+  const sec = Math.max(0, Math.ceil(game.time));
+  const isUrgent = game.active && sec <= HURRY_THRESHOLD;
+  const isCritical = game.active && sec <= CRITICAL_THRESHOLD;
+
+  const timeHud = document.getElementById("timeHudItem");
+  const boardWrap = document.getElementById("boardWrap");
+  const vignette = document.getElementById("urgentVignette");
+
+  if (timeHud) {
+    timeHud.classList.toggle("timeUrgent", isUrgent);
+    timeHud.classList.toggle("timeCritical", isCritical);
+  }
+  if (boardWrap) {
+    boardWrap.classList.toggle("boardUrgent", isUrgent);
+    boardWrap.classList.toggle("boardCritical", isCritical);
+  }
+  if (vignette) {
+    vignette.classList.toggle("active", isUrgent);
+    vignette.classList.toggle("critical", isCritical);
+  }
+
+  if (isUrgent && !game.hurryAnnounced) {
+    game.hurryAnnounced = true;
+    showEffect("⏳ 残り30秒！ HURRY UP!", "hurry", 1550);
+    soundHurryStart();
+  }
+
+  if (isCritical && !game.criticalAnnounced) {
+    game.criticalAnnounced = true;
+  }
+}
+
 function startClock() {
   clearInterval(game.clockTimer);
   game.clockTimer = setInterval(() => {
     if (!game.active || game.paused || game.busy) return;
     game.time = Math.max(0, game.time - 1);
+    const sec = Math.ceil(game.time);
+    checkHurryState();
+    if (game.active && sec > 0 && sec <= CRITICAL_THRESHOLD) {
+      showEffect(String(sec), sec <= 3 ? "finalCount" : "count", 780);
+      soundFinalCountdownStep(sec);
+    } else if (game.active && sec > 0 && sec <= HURRY_THRESHOLD) {
+      soundHurryTick(sec);
+    }
     renderHUD();
     if (game.time <= 0) {
       gameOver("TIME UP");
@@ -1671,6 +2009,7 @@ function gameOver(reason = "TIME UP または OVER LIMIT") {
   game.fever = false;
 
   clearTimers();
+  checkHurryState();
   setStatus("GAME OVER", "var(--pink)");
   playEndBGM("assets/audio/bgm/GAMEOVER.mp3");
 
@@ -1692,6 +2031,7 @@ function gameClear() {
   game.fever = false;
 
   clearTimers();
+  checkHurryState();
   setStatus("GAME CLEAR!", "var(--yellow)");
   showEffect("GAME CLEAR!", "clear", 2400);
   playEndBGM("assets/audio/bgm/OvercameHardships.mp3");
@@ -1892,6 +2232,7 @@ function awardEightXP(chainIndex) {
   game.totalXP += gained;
   game.stageXP += gained;
   renderHUD();
+  return gained;
 }
 
 async function lockFallingPiece() {
@@ -1965,9 +2306,11 @@ async function resolveStarLane(col, starId, sessionId) {
   setStatus("STAR CLEAR!", "var(--yellow)");
   showEffect("★ STAR CLEAR ★", "clear", 1000);
 
+  let totalGained = 0;
   for (let i = 0; i < xpCount; i++) {
-    awardEightXP(0);
+    totalGained += awardEightXP(0);
   }
+  showPointsPopup(totalGained, xpCount);
 
   for (let r = 0; r < ROWS; r++) {
     game.board[r][col] = null;
@@ -1993,9 +2336,11 @@ async function resolveNormalLane(col, newlyPlacedId, sessionId) {
       chainCount++;
       if (hasOrb) {
         setStatus(chainCount > 1 ? `CHAIN ×${chainCount}` : "TOTAL 8!");
-        awardEightXP(chainCount - 1);
+        const gained = awardEightXP(chainCount - 1);
+        showPointsPopup(gained, 1);
       } else {
         setStatus("RING CLEAR!");
+        showPointsPopup(0, 0);
       }
 
       soundClear(chainCount - 1);
@@ -2145,6 +2490,9 @@ async function checkStageProgression(sessionId) {
   game.level++;
   game.stageXP = 0;
   game.time = START_TIME;
+  game.hurryAnnounced = false;
+  game.criticalAnnounced = false;
+  checkHurryState();
   renderHUD();
 
   setStatus("LEVEL UP!", "var(--yellow)");
@@ -2185,10 +2533,30 @@ function renderAll() {
 function renderHUD() {
   const cfg = getDiffConfig();
   const target = cfg.targets[Math.min(game.level - 1, cfg.targets.length - 1)];
+  const sec = Math.max(0, Math.ceil(game.time));
+  const isUrgent = game.active && sec <= HURRY_THRESHOLD;
+  const isCritical = game.active && sec <= CRITICAL_THRESHOLD;
+
+  const timeHud = document.getElementById("timeHudItem");
+  const boardWrap = document.getElementById("boardWrap");
+  const vignette = document.getElementById("urgentVignette");
+
+  if (timeHud) {
+    timeHud.classList.toggle("timeUrgent", isUrgent);
+    timeHud.classList.toggle("timeCritical", isCritical);
+  }
+  if (boardWrap) {
+    boardWrap.classList.toggle("boardUrgent", isUrgent);
+    boardWrap.classList.toggle("boardCritical", isCritical);
+  }
+  if (vignette) {
+    vignette.classList.toggle("active", isUrgent);
+    vignette.classList.toggle("critical", isCritical);
+  }
 
   document.getElementById("totalXP").textContent = game.totalXP.toLocaleString();
   document.getElementById("levelDisplay").textContent = String(game.level);
-  document.getElementById("timeDisplay").textContent = String(Math.max(0, Math.ceil(game.time)));
+  document.getElementById("timeDisplay").textContent = formatTimeDisplay(sec);
   document.getElementById("stageXP").textContent =
     `${game.stageXP.toLocaleString()} / ${target.toLocaleString()}`;
 }
