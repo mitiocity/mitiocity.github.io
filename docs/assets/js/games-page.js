@@ -6,8 +6,8 @@
   #page/games が開かれた時だけ、
   ゲーム一覧カードを表示する。
 
-  - とーたるえいと❣️ ver1.3
-  - フリック入力くんZ
+- とーたるえいと❣️
+- フリック入力くんZ
 */
 
 (() => {
@@ -44,7 +44,7 @@
         <a
           class="mitiocity-game-card"
           href="/total-eight/total-eight_mobile.html?v=20261125-08"
-          aria-label="とーたるえいと❣️ ver1.3をはじめる"
+          aria-label="とーたるえいと❣️であそぶ"
         >
           <div class="mitiocity-game-card__inner">
             <div class="mitiocity-game-card__content">
@@ -62,7 +62,7 @@
               </p>
 
               <span class="mitiocity-game-card__start">
-                ver1.3をはじめる
+                あそぶ
               </span>
             </div>
 
@@ -100,7 +100,7 @@
         <a
           class="mitiocity-game-card"
           href="/flick-nyuryoku-kun-z.html"
-          aria-label="フリック入力くんZをはじめる"
+          aria-label="フリック入力くんZであそぶ"
         >
           <div class="mitiocity-game-card__inner">
             <div class="mitiocity-game-card__content">
@@ -118,7 +118,7 @@
               </p>
 
               <span class="mitiocity-game-card__start">
-                挑戦する
+                あそぶ
               </span>
             </div>
 
