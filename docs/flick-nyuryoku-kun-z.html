@@ -83,7 +83,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradi
       <li>スマホ／タブレット／PCで見切れないレイアウト調整</li>
       <li>入力ミス時はそのお題を最初から打ち直す仕様に変更</li>
       <li>ゲーム中のRETRY／MENUボタンを追加</li>
-      <li>EASY／NORMAL／HARDの難易度選択を追加</li>
+      <li>EASY／NORMAL／HARDの難易度選択とクリア秒数ベースの称号判定を追加</li>
       <li>改訂履歴をメニュー画面に追加</li>
     </ul>
     <div><strong>v1.1</strong></div>
@@ -276,9 +276,21 @@ const $=id=>document.getElementById(id);
 let inputMode="flick",difficulty="normal",selected=[],current=0,results=[],playing=false,composing=false,resetting=false,startAt=0,qStart=0,audio,countdownTimer=null,nextQTimer=null;
 
 const DIFF_CONFIG={
-  easy:{label:"EASY",scale:1.45,filter:q=>q.length<=6},
-  normal:{label:"NORMAL",scale:1.0,filter:()=>true},
-  hard:{label:"HARD",scale:0.85,filter:q=>q.length>=8}
+  easy:{
+    label:"EASY",
+    filter:q=>q.length<=7,
+    thresholds:[45,60,75,90,110,130,155,180]
+  },
+  normal:{
+    label:"NORMAL",
+    filter:q=>q.length>=5&&q.length<=12,
+    thresholds:[55,70,90,110,135,160,190,220]
+  },
+  hard:{
+    label:"HARD",
+    filter:q=>q.length>=10,
+    thresholds:[65,85,105,130,155,185,215,250]
+  }
 };
 
 const ROMAJI_MAP={
@@ -454,24 +466,28 @@ function question(){
   fit();qStart=performance.now();resetInputSession();
 }
 function tick(){if(!playing)return;$("timer").textContent=time(performance.now()-startAt);requestAnimationFrame(tick)}
-function rank(cpm){
-  const s=(DIFF_CONFIG[difficulty]||DIFF_CONFIG.normal).scale;
-  if(cpm>=280*s)return"08. 入力の極意";
-  if(cpm>=245*s)return"07. スーパーインプットブルー";
-  if(cpm>=210*s)return"06. スーパーインプットゴッド";
-  if(cpm>=180*s)return"05. スーパーインプットⅢ";
-  if(cpm>=155*s)return"04. スーパーインプットⅡ";
-  if(cpm>=130*s)return"03. スーパーインプット";
-  if(cpm>=105*s)return"02. インプッター";
-  if(cpm>=80*s)return"01. 入力赤たん";
+function rank(seconds){
+  const t=(DIFF_CONFIG[difficulty]||DIFF_CONFIG.normal).thresholds;
+  if(seconds<=t[0])return"08. 入力の極意";
+  if(seconds<=t[1])return"07. スーパーインプットブルー";
+  if(seconds<=t[2])return"06. スーパーインプットゴッド";
+  if(seconds<=t[3])return"05. スーパーインプットⅢ";
+  if(seconds<=t[4])return"04. スーパーインプットⅡ";
+  if(seconds<=t[5])return"03. スーパーインプット";
+  if(seconds<=t[6])return"02. インプッター";
+  if(seconds<=t[7])return"01. 入力赤たん";
   return"00. 誤字るん";
 }
 function finish(){
   playing=false;
   clearTimers();
-  const total=performance.now()-startAt,chars=selected.join("").length,cpm=chars/(total/60000);
-  $("finalTime").textContent=time(total);$("rank").textContent=rank(cpm);
-  $("speed").textContent=`[${DIFF_CONFIG[difficulty].label}] 入力速度 ${cpm.toFixed(1)} 文字／分 ｜ 総文字数 ${chars}文字`;
+  const totalMs=performance.now()-startAt;
+  const totalSec=totalMs/1000;
+  const avgSec=totalSec/10;
+  const chars=selected.join("").length;
+  $("finalTime").textContent=time(totalMs);
+  $("rank").textContent=rank(totalSec);
+  $("speed").textContent=`[${DIFF_CONFIG[difficulty].label}] 平均 ${avgSec.toFixed(2)}秒／問 ｜ 総文字数 ${chars}文字`;
   $("details").innerHTML=results.map((r,i)=>`<div class="detail"><b>${String(i+1).padStart(2,"0")}</b><span>${r.text}</span><time>${time(r.ms)}</time></div>`).join("");
   sound("clear");vibrate([60,40,120]);show("result");
 }
