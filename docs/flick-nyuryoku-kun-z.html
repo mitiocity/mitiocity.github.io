@@ -8,19 +8,18 @@
 <style>
 :root{--bg:#05060b;--panel:#101522;--cyan:#27e8ff;--blue:#2475ff;--red:#ff3159;--gold:#ffd34f;--text:#f5f9ff;--muted:#91a1bd}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{width:100%;height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--text);font-family:"Hiragino Sans","Yu Gothic",sans-serif;touch-action:manipulation;overscroll-behavior:none}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;position:fixed;inset:0;background:var(--bg);color:var(--text);font-family:"Hiragino Sans","Yu Gothic",sans-serif;touch-action:none;overscroll-behavior:none}
 body:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(120deg,transparent 46%,#27e8ff16 46.3%,transparent 46.7%),linear-gradient(300deg,transparent 55%,#ff315912 55.3%,transparent 55.7%),repeating-linear-gradient(0deg,#ffffff08 0 1px,transparent 1px 4px)}
-.screen{display:none;width:100%;min-height:100svh;padding:max(16px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom));flex-direction:column;align-items:center;justify-content:center}
+.screen{display:none;width:100%;height:100dvh;overflow:hidden;padding:max(16px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom));flex-direction:column;align-items:center;justify-content:center}
 .screen.active{display:flex}
-.brand{text-align:center;line-height:.9;transform:skew(-7deg);margin-bottom:24px}
-.brand small{display:block;color:var(--cyan);font-size:clamp(17px,5vw,26px);font-weight:900;letter-spacing:.13em;text-shadow:0 0 15px var(--cyan)}
-.brand h1{margin:5px 0 0;font-size:clamp(44px,13vw,76px);font-weight:1000;letter-spacing:-.08em;background:linear-gradient(#fff 0 35%,#27e8ff 36% 58%,#2164ff 59%);color:transparent;background-clip:text;-webkit-background-clip:text;filter:drop-shadow(4px 4px #07276f) drop-shadow(0 0 14px #27e8ff)}
-.z{color:var(--red);text-shadow:4px 4px #7d0018,0 0 18px var(--red)}
+.brand{text-align:center;line-height:.95;transform:skew(-7deg);margin-bottom:24px;max-width:100%}
+.brand h1{margin:0;font-size:clamp(28px,8.2vw,68px);font-weight:1000;letter-spacing:-.04em;white-space:nowrap;background:linear-gradient(#fff 0 35%,#27e8ff 36% 58%,#2164ff 59%);color:transparent;background-clip:text;-webkit-background-clip:text;filter:drop-shadow(4px 4px #07276f) drop-shadow(0 0 14px #27e8ff)}
+.brand .z-line{display:block;font-size:clamp(44px,13vw,82px);line-height:.95;margin-top:4px;letter-spacing:0;background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--red);text-shadow:4px 4px #7d0018,0 0 18px var(--red);filter:none}
 .subtitle,.note{text-align:center;color:var(--muted);line-height:1.8}.subtitle{font-size:14px;margin:0 0 20px}.note{font-size:11px;margin:16px 0 0}
 .mode-box{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(88vw,340px);margin-bottom:16px}
-.mode-btn{padding:12px 10px;border:1px solid #4e628c;border-radius:4px;background:#101522dd;color:var(--muted);font:900 13px/1.3 inherit;letter-spacing:.06em;cursor:pointer;transition:.15s}
+.mode-btn{padding:12px 10px;border:1px solid #4e628c;border-radius:4px;background:#101522dd;color:var(--muted);font:900 13px/1.3 inherit;letter-spacing:.06em;cursor:pointer;transition:.15s;touch-action:manipulation}
 .mode-btn.active{border-color:var(--gold);background:linear-gradient(135deg,#2a2208,#141c30);color:var(--gold);box-shadow:0 0 16px #ffd34f44}
-.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border:2px solid var(--cyan);border-radius:4px;min-width:min(88vw,340px);padding:17px 20px;color:#06121b;background:linear-gradient(135deg,#fff,#27e8ff 54%,#318cff);box-shadow:0 0 20px #27e8ff88;font:900 22px/1 inherit;letter-spacing:.12em;cursor:pointer}.btn:active{transform:scale(.97)}
+.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border:2px solid var(--cyan);border-radius:4px;min-width:min(88vw,340px);padding:17px 20px;color:#06121b;background:linear-gradient(135deg,#fff,#27e8ff 54%,#318cff);box-shadow:0 0 20px #27e8ff88;font:900 22px/1 inherit;letter-spacing:.12em;cursor:pointer;touch-action:manipulation}.btn:active{transform:scale(.97)}
 .btn-sub{margin-top:12px;border-color:#4e628c;background:linear-gradient(135deg,#182238,#0c1220);color:var(--cyan);box-shadow:0 0 14px #27e8ff26;font-size:16px;padding:14px 18px}
 .result-actions{display:flex;flex-direction:column;align-items:center;gap:10px}
 .result-actions .btn-sub{margin-top:0}
@@ -28,9 +27,10 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradi
 .hud{display:flex;width:100%;max-width:650px;justify-content:space-between;gap:10px;margin-bottom:13px;font-weight:900}.hud div{border-left:3px solid var(--cyan);padding-left:8px;font-size:11px;letter-spacing:.1em;color:var(--muted)}.hud div:last-child{border-left:0;border-right:3px solid var(--red);padding-left:0;padding-right:8px;text-align:right}.hud strong{display:block;color:#fff;font-size:clamp(18px,5vw,27px);letter-spacing:.02em}
 .gamewrap{width:100%;max-width:650px;margin:auto 0}.label{margin-bottom:8px;color:var(--cyan);font-size:11px;font-weight:900;letter-spacing:.18em}.inputlabel{margin:23px 0 8px;color:var(--gold);font-size:11px;font-weight:900;letter-spacing:.18em}
 #target{width:100%;overflow:hidden;white-space:nowrap;padding:14px 10px 18px;border-top:1px solid #27e8ff99;border-bottom:1px solid #27e8ff99;font-weight:900;line-height:1.25;color:#fff;text-shadow:0 0 14px #ffffff44}
-#answer{width:100%;height:64px;border:2px solid #4e628c;border-radius:4px;outline:0;background:#040914f2;color:var(--cyan);caret-color:var(--gold);padding:10px 14px;font:900 22px/1.2 "Hiragino Sans","Yu Gothic",sans-serif;letter-spacing:.04em;-webkit-user-select:text;user-select:text}#answer:focus{border-color:var(--cyan);box-shadow:0 0 16px #27e8ff55}
+#answer{width:100%;height:64px;border:2px solid #4e628c;border-radius:4px;outline:0;background:#040914f2;color:var(--cyan);caret-color:var(--gold);padding:10px 14px;font:900 22px/1.2 "Hiragino Sans","Yu Gothic",sans-serif;letter-spacing:.04em;-webkit-user-select:text;user-select:text;touch-action:manipulation}#answer:focus{border-color:var(--cyan);box-shadow:0 0 16px #27e8ff55}
 #mistake{min-height:22px;margin-top:8px;color:var(--red);font-size:13px;font-weight:900}.warning{animation:shake .32s}@keyframes shake{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
 .card{width:min(92vw,520px);padding:22px 18px 18px;border:1px solid #27e8ffaa;background:#101522ed;box-shadow:0 0 28px #27e8ff33;text-align:center}.card h2{margin:0;color:var(--cyan);font-size:14px;letter-spacing:.18em}.rank{margin:10px 0;color:var(--gold);font-size:clamp(23px,7vw,34px);font-weight:1000;text-shadow:0 0 13px #ffd34f88}.final{font:900 clamp(43px,13vw,68px)/1 ui-monospace,Consolas,monospace;letter-spacing:-.06em}.speed{color:var(--muted);font-size:13px;margin:8px 0 17px}#details{max-height:24svh;overflow:auto;border-top:1px solid #30415f;margin:12px 0 18px;text-align:left}.detail{display:flex;gap:8px;padding:8px 2px;border-bottom:1px solid #4c608755;font-size:12px}.detail b{color:var(--cyan);width:27px}.detail span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.detail time{color:var(--gold);font-family:monospace;font-weight:900}
+#version{position:fixed;right:8px;bottom:max(6px,env(safe-area-inset-bottom));z-index:50;font-size:10px;color:#91a1bd55;pointer-events:none;user-select:none;letter-spacing:.05em}
 #rotate{display:none;position:fixed;z-index:99;inset:0;background:#05060b;color:var(--cyan);align-items:center;justify-content:center;text-align:center;font-weight:900;line-height:1.8}@media(orientation:landscape) and (max-height:650px){#rotate{display:flex}}
 </style>
 </head>
@@ -38,7 +38,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradi
 <div id="rotate">スマホを縦にして<br>フリック入力くんZを起動せよ</div>
 
 <main id="start" class="screen active">
-  <div class="brand"><small>超・高速フリック試験機</small><h1>フリック入力くん<span class="z">Z</span></h1></div>
+  <div class="brand"><h1>フリック入力くん<span class="z-line">Z</span></h1></div>
   <p id="modeSubtitle" class="subtitle">スマホ標準の日本語フリック入力で挑め。<br>全10問を打ち抜き、最速の称号をつかめ。</p>
   <div class="mode-box" role="group" aria-label="入力モード選択">
     <button id="modeFlick" type="button" class="mode-btn active">フリック入力</button>
@@ -66,7 +66,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradi
 </main>
 
 <main id="result" class="screen">
-  <div class="brand" style="margin-bottom:18px"><small>MISSION COMPLETE</small><h1 style="font-size:clamp(34px,10vw,55px)">RESULT<span class="z">Z</span></h1></div>
+  <div class="brand" style="margin-bottom:18px"><h1>RESULT<span class="z-line">Z</span></h1></div>
   <section class="card">
     <h2>YOUR TITLE</h2>
     <div id="rank" class="rank"></div>
@@ -80,135 +80,139 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradi
   </section>
 </main>
 
+<div id="version">v1.1</div>
+
 <script>
-const questions=`とりぷるえっくすみちを
-てーぶるうぇあらいおっと
-おーばいせぶん
-ざぶろめんたうんめたりかんず
-ふぁいぶぴーすみにけすとら
-おーでぃおぷろとこる
-なごみっち
-さうんどがちゃ
-どちょっきゅうめーたー
-じぇんたすびーとる
-じぇんとぴあ
-じぇんとりす
-じぇんたうるす
-じぇうぇるばーすすとーん
-ざぞじぇっくさいん
-じゅうにしんしょう
-いーじぇんてむ
-もーしょんへいず
-るなぽりりずむ
-きめらのっくす
-いき
-ぺてぃてだんす
-ありとるふぇいばりっと
-さいれんとろあ
-せいひつのもり
-あうとおぶぴーすあーてぃふぁくつ
-ぼんふぁいあ
-まいすくりぶるぶっく
-ぞーんあうと
-すぺーすあうと
-ぐらびてぃ
-けいぶ
-あくちのいど
-らんたのいど
-ぱらでぃす
-ほのぼの
-いーえーでぃー
-むだい
-むげんそうくみきょく
-うぃんぐどくりーちゃー
-いんでぃあんすぱいす
-いやし
-あんたいとる
-すこびる
-ふぁーすとくらい
-はっきんぐらいふ
-るーすてぃふらわーず
-それでもちきゅうはまわってる
-うだつ
-ねこのうた
-わんこ
-ふぁんきーえめらるど
-ももたろう
-ざほわいとほえーるおぶえんぱいあ
-ありげーたー
-らすとねーむ
-ぷりんせすいんなぺいんてぃんぐ
-れぽーと
-れつあくごっど
-のーずむれっど
-ばっじゃー
-はたらきたい
-るーぷ
-すてれおたいぷらいたー
-はなのようにかれんなきみへ
-ちーたー
-げんじつとうひ
-おいこーだぬき
-めんざいふ
-きまじー
-どるふぃん
-むちゅう
-ごったぼでぃおいる
-みゅーじっくふぁん
-あいまいのまいんど
-えんぺらーおぶぺんぎん
-ちっらーなー
-そらをわかつあかききつね
-やまをうがつみどりのたぬき
-やみをすべるしっこくのぶた
-ふおんぶんしこうぞう
-べすとおぶあんのくろっく
-ふぁーしーる
-ぴやーるせー
-なくしものはくぶつかん
-とるにたらないうた
-いかりのてんしょっく
-ごーふぁー
-ぴーちゃーかるねーわーらー
-くりーむぱい
-ひぽぽたます
-ばーはる
-にんげんてとりす
-すきぴっぴぴざぴっつぁ
-いんぱら
-たすびぃーる
-ぷれすすたーと
-れんあいすかべんじゃー
-たいまーたいまー
-じぇりーふぃっしゅ
-なうくり
-ぴくせるぷれいぐらうんど
-にこちんどなー
-こうげんこうてんはんのう
-かかぽ
-あさふぁるた
-いれぎゅらーず
-ほうかごせーぶ
-ちゃんねるきんぐだむ
-あれれ
-らま
-ちぱーふぁーうったる
-さまーかーとりっじ
-とぅるーらばー
-みーたいむ
-まなてぃー
-そーちょへっどばんぐ
-ぶれいんろっと
-こんてにゅー
-うっぷす
-くうていちゃ
-なむばっと
-ぐーるなん
-たいにーひーろーず
-じゆうなはくちょう
-ひげ
-おぽっさむ
-あまぬーんらがーお`.split("\n");
+const questions=[
+  "とりぷるえっくすみちを",
+  "てーぶるうぇあらいおっと",
+  "おーばいせぶん",
+  "ざぶろめんたうんめたりかんず",
+  "ふぁいぶぴーすみにけすとら",
+  "おーでぃおぷろとこる",
+  "なごみっち",
+  "さうんどがちゃ",
+  "どちょっきゅうめーたー",
+  "じぇんたすびーとる",
+  "じぇんとぴあ",
+  "じぇんとりす",
+  "じぇんたうるす",
+  "じぇうぇるばーすすとーん",
+  "ざぞじぇっくさいん",
+  "じゅうにしんしょう",
+  "いーじぇんてむ",
+  "もーしょんへいず",
+  "るなぽりりずむ",
+  "きめらのっくす",
+  "いき",
+  "ぺてぃてだんす",
+  "ありとるふぇいばりっと",
+  "さいれんとろあ",
+  "せいひつのもり",
+  "あうとおぶぴーすあーてぃふぁくつ",
+  "ぼんふぁいあ",
+  "まいすくりぶるぶっく",
+  "ぞーんあうと",
+  "すぺーすあうと",
+  "ぐらびてぃ",
+  "けいぶ",
+  "あくちのいど",
+  "らんたのいど",
+  "ぱらでぃす",
+  "ほのぼの",
+  "いーえーでぃー",
+  "むだい",
+  "むげんそうくみきょく",
+  "うぃんぐどくりーちゃー",
+  "いんでぃあんすぱいす",
+  "いやし",
+  "あんたいとる",
+  "すこびる",
+  "ふぁーすとくらい",
+  "はっきんぐらいふ",
+  "るーすてぃふらわーず",
+  "それでもちきゅうはまわってる",
+  "うだつ",
+  "ねこのうた",
+  "わんこ",
+  "ふぁんきーえめらるど",
+  "ももたろう",
+  "ざほわいとほえーるおぶえんぱいあ",
+  "ありげーたー",
+  "らすとねーむ",
+  "ぷりんせすいんなぺいんてぃんぐ",
+  "れぽーと",
+  "れつあくごっど",
+  "のーずむれっど",
+  "ばっじゃー",
+  "はたらきたい",
+  "るーぷ",
+  "すてれおたいぷらいたー",
+  "はなのようにかれんなきみへ",
+  "ちーたー",
+  "げんじつとうひ",
+  "おいこーだぬき",
+  "めんざいふ",
+  "きまじー",
+  "どるふぃん",
+  "むちゅう",
+  "ごったぼでぃおいる",
+  "みゅーじっくふぁん",
+  "あいまいのまいんど",
+  "えんぺらーおぶぺんぎん",
+  "ちっらーなー",
+  "そらをわかつあかききつね",
+  "やまをうがつみどりのたぬき",
+  "やみをすべるしっこくのぶた",
+  "ふおんぶんしこうぞう",
+  "べすとおぶあんのくろっく",
+  "ふぁーしーる",
+  "ぴやーるせー",
+  "なくしものはくぶつかん",
+  "とるにたらないうた",
+  "いかりのてんしょっく",
+  "ごーふぁー",
+  "ぴーちゃーかるねーわーらー",
+  "くりーむぱい",
+  "ひぽぽたます",
+  "ばーはる",
+  "にんげんてとりす",
+  "すきぴっぴぴざぴっつぁ",
+  "いんぱら",
+  "たすびぃーる",
+  "ぷれすすたーと",
+  "れんあいすかべんじゃー",
+  "たいまーたいまー",
+  "じぇりーふぃっしゅ",
+  "なうくり",
+  "ぴくせるぷれいぐらうんど",
+  "にこちんどなー",
+  "こうげんこうてんはんのう",
+  "かかぽ",
+  "あさふぁるた",
+  "いれぎゅらーず",
+  "ほうかごせーぶ",
+  "ちゃんねるきんぐだむ",
+  "あれれ",
+  "らま",
+  "ちぱーふぁーうったる",
+  "さまーかーとりっじ",
+  "とぅるーらばー",
+  "みーたいむ",
+  "まなてぃー",
+  "そーちょへっどばんぐ",
+  "ぶれいんろっと",
+  "こんてにゅー",
+  "うっぷす",
+  "くうていちゃ",
+  "なむばっと",
+  "ぐーるなん",
+  "たいにーひーろーず",
+  "じゆうなはくちょう",
+  "ひげ",
+  "おぽっさむ",
+  "あまぬーんらがーお"
+];
 
 const $=id=>document.getElementById(id);
 let inputMode="flick",selected=[],current=0,results=[],playing=false,composing=false,resetting=false,startAt=0,qStart=0,audio;
@@ -323,7 +327,12 @@ function setMode(mode){
   $("inputLabel").textContent=isFlick?"FLICK INPUT":"KEYBOARD INPUT";
 }
 
-function show(id){["start","countdown","game","result"].forEach(x=>$(x).classList.toggle("active",x===id))}
+function show(id){
+  ["start","countdown","game","result"].forEach(x=>$(x).classList.toggle("active",x===id));
+  document.documentElement.scrollTop=0;
+  document.body.scrollTop=0;
+  window.scrollTo(0,0);
+}
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function time(ms){let m=Math.floor(ms/60000),s=Math.floor(ms%60000/1000),c=Math.floor(ms%1000/10);return `${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}.${String(c).padStart(2,"0")}`}
 function vibrate(x){if(navigator.vibrate)navigator.vibrate(x)}
@@ -426,10 +435,14 @@ $("answer").addEventListener("compositionstart",()=>{if(!resetting)composing=tru
 $("answer").addEventListener("compositionend",()=>{composing=false;if(!resetting)check()});
 $("answer").addEventListener("input",check);
 addEventListener("resize",fit);
+addEventListener("scroll",()=>{window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0},{passive:false});
+document.addEventListener("wheel",e=>{if(playing)e.preventDefault()},{passive:false});
 document.addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});
 document.addEventListener("gesturechange",e=>e.preventDefault(),{passive:false});
 document.addEventListener("gestureend",e=>e.preventDefault(),{passive:false});
-document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+document.addEventListener("touchmove",e=>{
+  if(playing||e.touches.length>1)e.preventDefault();
+},{passive:false});
 document.addEventListener("dblclick",e=>e.preventDefault(),{passive:false});
 setMode("flick");
 </script>
