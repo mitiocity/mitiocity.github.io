@@ -7,7 +7,7 @@
   ゲーム一覧カードを表示する。
 
 - とーたるえいと❣️
-- フリック入力くんZ
+- スーパー入力Z
 */
 
 (() => {
@@ -100,7 +100,7 @@
         <a
           class="mitiocity-game-card"
           href="/flick-nyuryoku-kun-z.html"
-          aria-label="フリック入力くんZであそぶ"
+          aria-label="スーパー入力Zであそぶ"
         >
           <div class="mitiocity-game-card__inner">
             <div class="mitiocity-game-card__content">
@@ -109,7 +109,7 @@
               </p>
 
               <h2 class="mitiocity-game-card__title">
-                フリック入力くんZ
+                スーパー入力Z
               </h2>
 
               <p class="mitiocity-game-card__description">
